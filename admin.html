@@ -23,7 +23,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 </section>
 <section id="dashboard" class="hidden">
 <div class="panel"><div class="row"><div><h2 id="welcome">لوحة متابعة التشغيل</h2><small>مراجعة سجلات السائقين واعتمادها أو رفضها.</small></div><a href="hr.html" style="display:inline-block;padding:11px 14px;border-radius:9px;background:#294157;color:white;text-decoration:none;font-weight:bold">إدارة الموارد البشرية</a><a href="finance.html" style="display:inline-block;padding:11px 14px;border-radius:9px;background:#294157;color:white;text-decoration:none;font-weight:bold">التقرير المالي للمشروعات</a><button class="secondary" id="refreshBtn">تحديث البيانات</button><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div></div>
-<div class="stats">
+<div id="previewNotice" class="msg hidden">وضع معاينة آمن: عرض السجلات فقط. اعتماد ورفض العمليات معطّل لحماية بيانات الإنتاج.</div><div class="stats">
 <div class="stat"><small>إجمالي السجلات المعروضة</small><strong id="totalCount">0</strong></div>
 <div class="stat"><small>قيد المراجعة</small><strong id="pendingCount">0</strong></div>
 <div class="stat"><small>معتمد</small><strong id="approvedCount">0</strong></div>
@@ -45,7 +45,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 const SUPABASE_URL='https://csogzlzqinczlxdotfmb.supabase.co';
 const SUPABASE_KEY='sb_publishable_0xEG3oh5o_bPX3C42dBwcQ_Uk3-4SEt';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);let currentUser=null,rows=[];
+const $=id=>document.getElementById(id);const PREVIEW_READ_ONLY=!["ghazi-driver-portal.vercel.app","ghazi-driver-portal-aboadam789789-7874.vercel.app","ghazi-driver-portal-git-main-aboadam789789-7874.vercel.app"].includes(location.hostname);let currentUser=null,rows=[];
 const labels={pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض'};
 function message(id,text,bad){$(id).textContent=text;$(id).classList.remove('hidden');$(id).classList.toggle('error',!!bad)}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -56,7 +56,7 @@ async function verifySession(){
  const {data:profile,error}=await sb.from('profiles').select('full_name,role,is_active').eq('id',currentUser.id).single();
  if(error)throw error;
  if(!profile||!profile.is_active||!['owner','system_admin','equipment_manager'].includes(profile.role))throw Error('هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
- $('welcome').textContent='مرحباً '+(profile.full_name||'بك')+' — لوحة متابعة التشغيل';
+ $('welcome').textContent='مرحباً '+(profile.full_name||'بك')+' — لوحة متابعة التشغيل';if(PREVIEW_READ_ONLY){$('previewNotice').classList.remove('hidden');document.querySelectorAll('a[href="hr.html"],a[href="finance.html"]').forEach(a=>a.classList.add('hidden'));}
  $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');await loadRows();
 }
 async function loadRows(){
@@ -78,9 +78,10 @@ function render(){
  const filtered=rows.filter(x=>(status==='all'||x.status===status)&&(!from||x.operation_date>=from)&&(!to||x.operation_date<=to)&&(!q||[x.driverName,x.equipment?.name,x.equipment?.equipment_code,x.project?.name,x.notes].join(' ').toLowerCase().includes(q)));
  $('totalCount').textContent=rows.length;$('pendingCount').textContent=rows.filter(x=>x.status==='pending').length;$('approvedCount').textContent=rows.filter(x=>x.status==='approved').length;$('rejectedCount').textContent=rows.filter(x=>x.status==='rejected').length;
  if(!filtered.length){$('records').innerHTML='<tr><td colspan="9" class="empty">لا توجد سجلات مطابقة.</td></tr>';return}
- $('records').innerHTML=filtered.map(x=>'<tr><td>'+dateOnly(x.operation_date)+'</td><td>'+escapeHtml(x.driverName)+'</td><td>'+escapeHtml(x.equipment?.name||x.equipment?.equipment_code||'—')+'</td><td>'+escapeHtml(x.project?.name||'—')+'</td><td>'+escapeHtml(x.operating_hours??'—')+'</td><td>'+((x.entry_mode==='automatic'?'تلقائي':'يدوي')+(x.meter_reading_start!==null&&x.meter_reading_start!==undefined?' · العداد: '+escapeHtml(x.meter_reading_start)+' ← '+escapeHtml(x.meter_reading_end??'قيد التشغيل'):'')+(x.driver_attested_at?' · إقرار السائق مثبت':''))+'</td><td><span class="pill '+escapeHtml(x.status)+'">'+(labels[x.status]||escapeHtml(x.status))+'</span>'+(x.rejection_reason?'<br><small>'+escapeHtml(x.rejection_reason)+'</small>':'')+'</td><td>'+escapeHtml(x.notes||'—')+'</td><td>'+(x.status==='pending'?'<div class="actions"><button class="approve" data-action="approve" data-id="'+x.id+'">اعتماد</button><button class="reject" data-action="reject" data-id="'+x.id+'">رفض</button></div>':'—')+'</td></tr>').join('');
+ $('records').innerHTML=filtered.map(x=>'<tr><td>'+dateOnly(x.operation_date)+'</td><td>'+escapeHtml(x.driverName)+'</td><td>'+escapeHtml(x.equipment?.name||x.equipment?.equipment_code||'—')+'</td><td>'+escapeHtml(x.project?.name||'—')+'</td><td>'+escapeHtml(x.operating_hours??'—')+'</td><td>'+((x.entry_mode==='automatic'?'تلقائي':'يدوي')+(x.meter_reading_start!==null&&x.meter_reading_start!==undefined?' · العداد: '+escapeHtml(x.meter_reading_start)+' ← '+escapeHtml(x.meter_reading_end??'قيد التشغيل'):'')+(x.driver_attested_at?' · إقرار السائق مثبت':''))+'</td><td><span class="pill '+escapeHtml(x.status)+'">'+(labels[x.status]||escapeHtml(x.status))+'</span>'+(x.rejection_reason?'<br><small>'+escapeHtml(x.rejection_reason)+'</small>':'')+'</td><td>'+escapeHtml(x.notes||'—')+'</td><td>'+(x.status==='pending'?'<div class="actions"><button class="approve" data-action="approve" data-id="'+x.id+'" '+(PREVIEW_READ_ONLY?'disabled':'')+'>اعتماد</button><button class="reject" data-action="reject" data-id="'+x.id+'" '+(PREVIEW_READ_ONLY?'disabled':'')+'>رفض</button></div>':'—')+'</td></tr>').join('');
 }
 async function review(id,status){
+ if(PREVIEW_READ_ONLY){message('dataMsg','وضع المعاينة: اعتماد ورفض العمليات غير متاحين.',true);return}
  const record=rows.find(x=>x.id===id);if(!record||record.status!=='pending')return;
  let reason=null;if(status==='rejected'){reason=prompt('اكتب سبب رفض سجل التشغيل:');if(reason===null)return;if(!reason.trim()){alert('يجب كتابة سبب الرفض.');return}}
  if(!confirm(status==='approved'?'تأكيد اعتماد سجل التشغيل؟':'تأكيد رفض سجل التشغيل؟'))return;
