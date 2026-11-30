@@ -13,6 +13,8 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}.hidden{display:none!important}.msg{padding:12px;border-radius:10px;background:#203b4f;margin:12px 0}.error{color:#ffb3ad}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-size:13px;white-space:nowrap}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;background:#33495b}.pending{background:#705322}.approved{background:#1d684e}.rejected{background:#793c42}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 11px;font-size:12px}.empty{text-align:center;padding:30px;color:var(--muted)}
 @media(max-width:760px){.wrap{padding:12px}.grid,.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:15px}.brand h1{font-size:17px}}
 @media(max-width:420px){.grid,.stats{grid-template-columns:1fr}}
+
+.equipment-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.equipment-tile{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1b3042,#101d2a)}.equipment-visual{width:72px;height:60px;display:grid;place-items:center;background:linear-gradient(145deg,#e9c56d,#8d6829);border-radius:11px;flex:0 0 72px}.equipment-visual svg{width:68px;height:52px}.equipment-tile b{display:block;color:var(--gold)}.equipment-tile small{display:block;margin-top:5px}
 </style></head>
 <body><main class="wrap">
 <header class="brand"><img class="company-logo" src="/assets/el-ghazy-logo.webp" alt="شعار شركة الغازي للمقاولات والتوريدات"><div><h1>شركة الغازي للمقاولات والتوريدات</h1><small>EL-GHAZY ERP · لوحة إدارة تشغيل المعدات</small></div></header>
@@ -23,7 +25,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 </section>
 <section id="dashboard" class="hidden">
 <div class="panel"><div class="row"><div><h2 id="welcome">لوحة متابعة التشغيل</h2><small>مراجعة سجلات السائقين واعتمادها أو رفضها.</small></div><a href="hr.html" style="display:inline-block;padding:11px 14px;border-radius:9px;background:#294157;color:white;text-decoration:none;font-weight:bold">إدارة الموارد البشرية</a><a href="finance.html" style="display:inline-block;padding:11px 14px;border-radius:9px;background:#294157;color:white;text-decoration:none;font-weight:bold">التقرير المالي للمشروعات</a><button class="secondary" id="refreshBtn">تحديث البيانات</button><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div></div>
-<div id="previewNotice" class="msg hidden">وضع معاينة آمن: عرض السجلات فقط. اعتماد ورفض العمليات معطّل لحماية بيانات الإنتاج.</div><div class="stats">
+<div id="previewNotice" class="msg hidden">وضع معاينة آمن: عرض السجلات فقط. اعتماد ورفض العمليات معطّل لحماية بيانات الإنتاج.</div><div class="panel"><h2>أسطول المعدات</h2><div id="equipmentOverview" class="equipment-overview"><div class="empty">تحميل المعدات...</div></div></div><div class="stats">
 <div class="stat"><small>إجمالي السجلات المعروضة</small><strong id="totalCount">0</strong></div>
 <div class="stat"><small>قيد المراجعة</small><strong id="pendingCount">0</strong></div>
 <div class="stat"><small>معتمد</small><strong id="approvedCount">0</strong></div>
@@ -47,6 +49,7 @@ const SUPABASE_KEY='sb_publishable_0xEG3oh5o_bPX3C42dBwcQ_Uk3-4SEt';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);const PREVIEW_READ_ONLY=!["ghazi-driver-portal.vercel.app","ghazi-driver-portal-aboadam789789-7874.vercel.app","ghazi-driver-portal-git-main-aboadam789789-7874.vercel.app"].includes(location.hostname);let currentUser=null,rows=[];
 const labels={pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض'};
+function equipmentSvg(name){const n=(name||'').toLowerCase();if(n.includes('شوكة'))return '<svg viewBox="0 0 120 80"><g fill="#202a32"><rect x="34" y="23" width="40" height="31" rx="5"/><rect x="47" y="10" width="23" height="18" rx="3"/><rect x="73" y="28" width="10" height="28"/><rect x="80" y="51" width="37" height="4"/><rect x="80" y="60" width="37" height="4"/></g><g fill="#111820"><circle cx="43" cy="62" r="10"/><circle cx="82" cy="62" r="10"/></g><rect x="49" y="14" width="18" height="11" rx="2" fill="#d9ad58"/></svg>';if(n.includes('مياه'))return '<svg viewBox="0 0 120 80"><path fill="#e6e9ec" d="M8 30h35v28H8zM10 22h25l9 10H10z"/><path fill="#d9ad58" d="M44 25h64v32H44z"/><path fill="#f4d98c" d="M49 19h53v9H49z"/><g fill="#141d25"><circle cx="28" cy="62" r="9"/><circle cx="87" cy="62" r="9"/><circle cx="107" cy="62" r="7"/></g></svg>';return '<svg viewBox="0 0 120 80"><path fill="#d9ad58" d="M8 43h39l15-23h23l10 23h14v14H8z"/><path fill="#252f37" d="M62 20h23l10 23H55z"/><path fill="#f0d98e" d="M66 23h17l6 15H60z"/><g fill="#151c22"><circle cx="29" cy="61" r="11"/><circle cx="88" cy="61" r="11"/></g></svg>'}async function loadEquipmentOverview(){const {data,error}=await sb.from('equipment').select('id,name,equipment_code,status').eq('is_active',true).order('name');if(error)throw error;$('equipmentOverview').innerHTML=data.length?data.map(x=>'<div class="equipment-tile"><span class="equipment-visual">'+equipmentSvg(x.name)+'</span><span><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.equipment_code)+' · '+({available:'متاحة',working:'تعمل',maintenance:'صيانة',stopped:'متوقفة'}[x.status]||x.status)+'</small></span></div>').join(''):'<div class="empty">لا توجد معدات نشطة.</div>'}
 function message(id,text,bad){$(id).textContent=text;$(id).classList.remove('hidden');$(id).classList.toggle('error',!!bad)}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dateOnly(v){return v?new Date(v+'T00:00:00').toLocaleDateString('ar-EG'):'—'}
@@ -70,7 +73,7 @@ async function loadRows(){
  ]);
  for(const r of [ops,drivers,equipment,projects,profiles])if(r.error)throw r.error;
  const dm=Object.fromEntries(drivers.data.map(x=>[x.id,x])),em=Object.fromEntries(equipment.data.map(x=>[x.id,x])),pm=Object.fromEntries(projects.data.map(x=>[x.id,x])),prm=Object.fromEntries(profiles.data.map(x=>[x.id,x]));
- rows=ops.data.map(x=>({...x,driver:dm[x.driver_id],driverName:prm[dm[x.driver_id]?.profile_id]?.full_name||('موظف '+(dm[x.driver_id]?.employee_number||'')),equipment:em[x.equipment_id],project:pm[x.project_id]}));
+ await loadEquipmentOverview();rows=ops.data.map(x=>({...x,driver:dm[x.driver_id],driverName:prm[dm[x.driver_id]?.profile_id]?.full_name||('موظف '+(dm[x.driver_id]?.employee_number||'')),equipment:em[x.equipment_id],project:pm[x.project_id]}));
  render();
 }
 function render(){
