@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وضع تجريبي | EL-GHAZY ERP</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1420;--panel:#172737;--line:#2c4257;--gold:#d9ad58;--txt:#f2f6fa;--muted:#9fb1c1;--green:#48c78e;--red:#f07878;--blue:#78b7ed}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1420,#14283a);color:var(--txt);font-family:Tahoma,Arial,sans-serif;min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:20px}.brand{display:flex;align-items:center;gap:12px;margin:10px 0 20px}.logo{width:58px;height:58px;object-fit:contain}.brand h1{font-size:21px;margin:0}.muted,small{color:var(--muted)}.demo-badge{display:inline-block;background:#71521c;color:#ffe3a1;padding:7px 11px;border-radius:20px;font-size:12px;font-weight:bold;margin:10px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}h2{font-size:18px;margin:0 0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#294157;color:white}.tabs button.active{background:var(--gold);color:#172331}button{border:0;border-radius:9px;padding:11px 15px;background:var(--gold);color:#172331;font:inherit;font-weight:bold;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#294157;color:white}.approve{background:#1d684e;color:white}.reject{background:#793c42;color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.full{grid-column:1/-1}label{display:block;color:#c4d1dc;font-size:13px;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0e1b28;color:white;font:inherit}textarea{min-height:80px}.check{display:flex;align-items:center;gap:9px}.check input{width:auto}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#102131;border:1px solid var(--line);border-radius:12px;padding:14px}.stat strong{display:block;font-size:25px;color:var(--gold);margin-top:7px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:right;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-size:13px}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px}.pending{background:#705322}.approved{background:#1d684e}.rejected{background:#793c42}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.msg{padding:12px;border-radius:10px;background:#203b4f;margin:12px 0}.hidden{display:none!important}.voice{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.equipment{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.eq{padding:12px;border:1px solid var(--line);border-radius:12px;background:#102131}.eq b{display:block;color:var(--gold)}.empty{text-align:center;padding:24px;color:var(--muted)}@media(max-width:620px){.wrap{padding:12px}.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}.brand h1{font-size:17px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><img class="logo" src="/assets/el-ghazy-logo.webp" alt="شعار الغازي"><div><h1>شركة الغازي للمقاولات والتوريدات</h1><small>EL-GHAZY ERP · اختبار دورة تشغيل المعدات</small></div></header>
+<div class="demo-badge">DEMO · بيانات وهمية محلية · لا يوجد اتصال بقاعدة بيانات الإنتاج</div>
+<div class="msg">كل العمليات هنا تجريبية ومحفوظة محليًا في المتصفح فقط. استخدم «إعادة ضبط بيانات العرض» لإرجاع السيناريو الأصلي.</div>
+<section class="panel"><div class="tabs"><button id="driverTab" class="active">تجربة السائق</button><button id="adminTab" class="secondary">مراجعة الإدارة والتقرير</button><button id="resetBtn" class="secondary">إعادة ضبط بيانات العرض</button><button id="testBtn" class="secondary">تشغيل اختبارات Demo</button></div><div id="testMsg" class="msg hidden"></div></section>
+<section id="driverView">
+<div class="panel"><h2>تسجيل تشغيل تجريبي</h2><div class="equipment" id="equipmentCards"></div>
+<form id="operationForm" class="grid">
+<div><label>اسم السائق</label><input id="driverName" value="محمد حسين (DEMO-001)" readonly></div>
+<div><label>المعدة</label><select id="equipment" required><option value="L36-01">لودر 36 · L36-01</option><option value="L66-01">لودر 66 · L66-01</option><option value="FL-01">شوكة · FL-01</option><option value="WT-01">سيارة مياه · WT-01</option></select></div>
+<div><label>المشروع</label><select id="project"><option>قطعة 75</option><option>خلف الميناء الجاف</option></select></div>
+<div><label>تاريخ التشغيل</label><input id="date" type="date" required></div>
+<div><label>قراءة العداد بداية</label><input id="meterStart" type="number" min="0" step=".01" value="1250" required></div>
+<div><label>قراءة العداد نهاية</label><input id="meterEnd" type="number" min=".01" step=".01" value="1258.5" required></div>
+<div><label>ساعات التشغيل المحسوبة</label><input id="hours" readonly value="8.5 ساعة"></div>
+<div class="full"><label>ملاحظات التشغيل</label><div class="voice"><button type="button" id="voiceBtn" class="secondary">🎙 إملاء صوتي عربي</button><small id="voiceStatus">اختياري — راجع النص قبل التسجيل</small></div><textarea id="notes" placeholder="مثال: أعمال حفر وردم بالمشروع"></textarea></div>
+<div class="full"><label class="check"><input id="attested" type="checkbox" required> أقر بصحة بيانات التشغيل التجريبية</label></div>
+<div class="full"><button type="submit">إرسال للمراجعة (Demo)</button></div>
+</form><div id="formMsg" class="msg hidden"></div></div>
+<div class="panel"><h2>سيناريوهات العرض</h2><p class="muted">بيانات ابتدائية للتجربة: سجل معتمد، سجل قيد المراجعة، وسجل مرفوض مع سبب. يمكنك إضافة سجل جديد ثم مراجعته من تبويب الإدارة.</p><button id="sampleBtn" class="secondary">إضافة سجل تجريبي سريع</button></div>
+</section>
+<section id="adminView" class="hidden">
+<div class="stats"><div class="stat"><small>إجمالي السجلات</small><strong id="total">0</strong></div><div class="stat"><small>قيد المراجعة</small><strong id="pending">0</strong></div><div class="stat"><small>معتمد</small><strong id="approved">0</strong></div><div class="stat"><small>مرفوض</small><strong id="rejected">0</strong></div></div>
+<div class="panel"><h2>مراجعة سجلات التشغيل</h2><label>تصفية الحالة</label><select id="filter"><option value="all">كل الحالات</option><option value="pending">قيد المراجعة</option><option value="approved">معتمد</option><option value="rejected">مرفوض</option></select><div class="table-wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>السائق</th><th>المعدة</th><th>المشروع</th><th>العداد</th><th>الساعات</th><th>الحالة</th><th>الملاحظات / السبب</th><th>الإجراء</th></tr></thead><tbody id="records"></tbody></table></div><button id="csvBtn" class="secondary">تصدير التقرير CSV</button></div>
+</section>
+</main>
+<script>
+(function(){
+const KEY='elghazy_demo_operation_logs_v1';
+const statusLabels={pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض'};
+const equipment=[{code:'L36-01',name:'لودر 36'},{code:'L66-01',name:'لودر 66'},{code:'FL-01',name:'شوكة'},{code:'WT-01',name:'سيارة مياه'}];
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const seed=()=>[
+{id:'DEMO-001',date:today(),driver:'محمد حسين · DEMO-001',equipment:'L36-01',project:'قطعة 75',start:1250,end:1258.5,hours:8.5,status:'approved',notes:'عينة معتمدة — أعمال حفر',reason:''},
+{id:'DEMO-002',date:today(),driver:'أحمد سالم · DEMO-002',equipment:'L66-01',project:'خلف الميناء الجاف',start:842,end:848,hours:6,status:'pending',notes:'عينة قيد المراجعة — تحميل ونقل',reason:''},
+{id:'DEMO-003',date:today(),driver:'محمود علي · DEMO-003',equipment:'WT-01',project:'قطعة 75',start:310,end:313.25,hours:3.25,status:'rejected',notes:'عينة مرفوضة — قراءة تحتاج مراجعة',reason:'يرجى مطابقة قراءة العداد مع تقرير الموقع'}
+];
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return Array.isArray(x)?x:seed()}catch(e){return seed()}}
+let rows=read();
+function save(){localStorage.setItem(KEY,JSON.stringify(rows))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function calc(a,b){a=Number(a);b=Number(b);if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<=a)return null;const h=Number((b-a).toFixed(2));return h>0&&h<=24?h:null}
+function eqName(code){return equipment.find(x=>x.code===code)?.name||code}
+function render(){const counts={pending:0,approved:0,rejected:0};rows.forEach(x=>counts[x.status]++);$('total').textContent=rows.length;$('pending').textContent=counts.pending;$('approved').textContent=counts.approved;$('rejected').textContent=counts.rejected;const f=$('filter').value;const list=rows.filter(x=>f==='all'||x.status===f);$('records').innerHTML=list.length?list.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.driver)+'</td><td>'+esc(eqName(x.equipment))+'<br><small>'+esc(x.equipment)+'</small></td><td>'+esc(x.project)+'</td><td>'+esc(x.start)+' → '+esc(x.end)+'</td><td>'+esc(x.hours)+' س</td><td><span class="pill '+esc(x.status)+'">'+statusLabels[x.status]+'</span></td><td>'+esc(x.notes)+(x.reason?'<br><small>سبب الرفض: '+esc(x.reason)+'</small>':'')+'</td><td>'+(x.status==='pending'?'<div class="actions"><button class="approve" data-act="approve" data-id="'+esc(x.id)+'">اعتماد</button><button class="reject" data-act="reject" data-id="'+esc(x.id)+'">رفض</button></div>':'—')+'</td></tr>').join(''):'<tr><td colspan="10" class="empty">لا توجد سجلات مطابقة.</td></tr>'}
+function message(id,t,bad){$(id).textContent=t;$(id).classList.remove('hidden');$(id).style.background=bad?'#5a292d':'#203b4f'}
+function switchView(which){const driver=which==='driver';$('driverView').classList.toggle('hidden',!driver);$('adminView').classList.toggle('hidden',driver);$('driverTab').classList.toggle('active',driver);$('adminTab').classList.toggle('active',!driver);$('adminTab').classList.toggle('secondary',driver);$('driverTab').classList.toggle('secondary',!driver);if(!driver)render()}
+$('driverTab').onclick=()=>switchView('driver');$('adminTab').onclick=()=>switchView('admin');
+$('resetBtn').onclick=()=>{if(confirm('إعادة بيانات العرض إلى 3 سجلات افتراضية؟')){rows=seed();save();render();message('testMsg','تمت إعادة ضبط بيانات Demo المحلية.',false)}};
+$('filter').onchange=render;
+$('records').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b)return;const x=rows.find(r=>r.id===b.dataset.id);if(!x||x.status!=='pending')return;if(b.dataset.act==='approve'){if(confirm('اعتماد السجل التجريبي؟')){x.status='approved';x.reason='';save();render()}}else{const reason=prompt('سبب رفض السجل التجريبي:');if(reason===null)return;if(!reason.trim()){alert('سبب الرفض مطلوب.');return}x.status='rejected';x.reason=reason.trim();save();render()}};
+function addOperation(start,end,notes){const h=calc(start,end);if(h===null)throw Error('قراءة العداد غير صحيحة أو ساعات التشغيل أكثر من 24 ساعة.');const id='DEMO-'+String(Date.now()).slice(-6);const x={id,date:$('date').value||today(),driver:'محمد حسين · DEMO-001',equipment:$('equipment').value,project:$('project').value,start:Number(start),end:Number(end),hours:h,status:'pending',notes:notes||'تشغيل تجريبي جديد',reason:''};rows.unshift(x);save();render();return x}
+$('meterStart').oninput=$('meterEnd').oninput=()=>{const h=calc($('meterStart').value,$('meterEnd').value);$('hours').value=h===null?'تحقق من القراءات':h+' ساعة'};
+$('operationForm').onsubmit=e=>{e.preventDefault();if(!$('attested').checked){message('formMsg','يجب تأكيد الإقرار قبل الإرسال.',true);return}try{const x=addOperation($('meterStart').value,$('meterEnd').value,$('notes').value.trim());message('formMsg','تم إنشاء '+x.id+' محليًا وإرساله إلى قائمة المراجعة التجريبية.',false);$('attested').checked=false;switchView('admin')}catch(err){message('formMsg',err.message,true)}};
+$('sampleBtn').onclick=()=>{const x=addOperation(700,704.5,'سجل Demo سريع — أعمال تحميل');message('formMsg','تمت إضافة '+x.id+' (4.5 ساعة) إلى بيانات العرض.',false);switchView('admin')};
+$('equipment').onchange=()=>{document.querySelectorAll('.eq').forEach(x=>x.style.borderColor=x.dataset.code===$('equipment').value?'var(--gold)':'var(--line)')};
+$('equipmentCards').innerHTML=equipment.map(x=>'<div class="eq"><b>'+esc(x.name)+'</b><small>'+esc(x.code)+'</small></div>').join('');
+$('date').value=today();
+$('csvBtn').onclick=()=>{const lines=[['ID','Date','Driver','Equipment','Project','Meter Start','Meter End','Hours','Status','Notes','Rejection Reason'],...rows.map(x=>[x.id,x.date,x.driver,eqName(x.equipment),x.project,x.start,x.end,x.hours,x.status,x.notes,x.reason])];const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='EL-GHAZY-DEMO-Operations.csv';a.click();URL.revokeObjectURL(url)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const rec=new SR();rec.lang='ar-EG';rec.continuous=false;rec.onstart=()=>$('voiceStatus').textContent='جاري الاستماع…';rec.onresult=e=>{$('notes').value=($('notes').value+' '+e.results[0][0].transcript).trim();$('voiceStatus').textContent='تم تحويل الصوت لنص قابل للتعديل.'};rec.onerror=e=>$('voiceStatus').textContent='تعذر الإملاء: '+e.error;$('voiceBtn').onclick=()=>{try{rec.start()}catch(e){$('voiceStatus').textContent='الميكروفون يعمل بالفعل.'}}}else{$('voiceBtn').disabled=true;$('voiceStatus').textContent='الإملاء الصوتي غير مدعوم بهذا المتصفح.'}
+$('testBtn').onclick=()=>{const tests=[];const check=(name,ok)=>tests.push((ok?'✓ ':'✗ ')+name);check('حساب ساعات 1250 → 1258.5 = 8.5',calc(1250,1258.5)===8.5);check('رفض قراءة نهاية أقل من البداية',calc(100,99)===null);check('رفض تشغيل يتجاوز 24 ساعة',calc(0,25)===null);const before=rows.length;try{const x=addOperation(50,52,'اختبار آلي محلي');check('إنشاء سجل Demo قيد المراجعة',x.status==='pending'&&rows.length===before+1);rows=rows.filter(r=>r.id!==x.id);save()}catch(e){check('إنشاء سجل Demo قيد المراجعة',false)}check('حالات المراجعة الثلاث موجودة',seed().every(x=>['pending','approved','rejected'].includes(x.status)));check('بيانات Demo محفوظة بمفتاح محلي مستقل',KEY.startsWith('elghazy_demo_')&&!location.hostname.includes('supabase.co'));message('testMsg',tests.join('  |  '),tests.some(x=>x.startsWith('✗')));render()};
+render();
+})();
+</script></body></html>
