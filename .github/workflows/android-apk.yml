@@ -32,6 +32,11 @@ jobs:
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
 
       - name: Create Capacitor wrapper for the published Arabic portal
         shell: bash
@@ -71,8 +76,6 @@ jobs:
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/el-ghazy-release.jks" -storepass "$SIGNING_PASSWORD" -keypass "$SIGNING_PASSWORD" -alias elghazy -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=EL-GHAZY ERP, OU=Android, O=EL-GHAZY, L=Cairo, C=EG"
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/el-ghazy-release.jks"
           node --input-type=module -e "import fs from 'node:fs'; const p='android/app/build.gradle'; let s=fs.readFileSync(p,'utf8'); s=s.replace('    buildTypes {','    signingConfigs {\n        release {\n            storeFile file(System.getenv(\"ANDROID_KEYSTORE_PATH\"))\n            storePassword System.getenv(\"SIGNING_PASSWORD\")\n            keyAlias \"elghazy\"\n            keyPassword System.getenv(\"SIGNING_PASSWORD\")\n        }\n    }\n    buildTypes {').replace('        release {\n            minifyEnabled false','        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false'); fs.writeFileSync(p,s)"
-          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/el-ghazy-release.jks"
-          export SIGNING_PASSWORD="$SIGNING_PASSWORD"
           npm exec cap -- sync android
           cd android
           ./gradlew assembleRelease
