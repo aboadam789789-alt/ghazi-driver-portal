@@ -83,20 +83,6 @@ jobs:
         env:
           SIGNING_PASSWORD: elghazy-${{ github.run_id }}-apk
 
-      - name: Install and launch on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: |
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            adb shell am force-stop com.elghazy.erp
-            adb shell monkey -p com.elghazy.erp 1
-            sleep 15
-            adb shell dumpsys activity activities | grep -q 'com.elghazy.erp'
-            adb logcat -d | grep -E 'chromium|Capacitor' | tail -n 80
-
       - name: Publish signed APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -104,3 +90,20 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off"
+          script: |
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell am force-stop com.elghazy.erp
+            adb shell monkey -p com.elghazy.erp 1
+            sleep 15
+            adb shell dumpsys activity activities | grep -q 'com.elghazy.erp'
+            adb logcat -d | grep -E 'chromium|Capacitor' | tail -n 80
