@@ -43,6 +43,13 @@ async function refresh(){
  }catch(e){notify('pageMsg','تعذر تحميل بيانات المشروعات: '+e.message,true)}
  finally{$('refreshBtn').disabled=false}
 }
+function phaseProgress(phaseId){
+ const rows=state.tasks.filter(t=>t.phase_id===phaseId);
+ if(!rows.length)return 0;
+ const total=rows.reduce((s,t)=>s+Number(t.weight_percent||0),0);
+ const weighted=rows.reduce((s,t)=>s+Number(t.progress_percent||0)*Number(t.weight_percent||0),0);
+ return Math.round((total>0?weighted/total:rows.reduce((s,t)=>s+Number(t.progress_percent||0),0)/rows.length)*10)/10;
+}
 function progress(projectId){
  const rows=state.tasks.filter(t=>t.project_id===projectId);
  if(!rows.length)return 0;
@@ -62,6 +69,7 @@ function render(){
  ['phaseProject','taskProject','progressProject','actionProject'].forEach(id=>$(id).innerHTML=projectOptions);
  $('overviewFilter').dispatchEvent(new Event('change'));
  $('projectsRows').innerHTML=projects.map(p=>'<tr><td>'+esc(p.project_code||'—')+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.client_name||'—')+'</td><td>'+esc(p.manager_name||'—')+'</td><td>'+date(p.start_date)+'</td><td>'+date(p.end_date)+'</td><td><span class="status '+esc(p.status)+'">'+esc(projectStatus[p.status]||p.status)+'</span>'+(p.is_active?'':' · مؤرشف')+'</td><td><select data-project-status="'+esc(p.id)+'">'+['active','paused','completed'].map(v=>'<option value="'+v+'" '+(p.status===v?'selected':'')+'>'+esc(projectStatus[v])+'</option>').join('')+'</select></td></tr>').join('')||'<tr><td colspan="8" class="empty">لا توجد مشروعات مسجلة.</td></tr>';
+ $('phasesRows').innerHTML=phases.map(ph=>{const pct=phaseProgress(ph.id);return '<tr><td>'+esc(pm[ph.project_id]||'—')+'</td><td>'+esc(ph.title)+'</td><td>'+Number(ph.weight_percent||0).toLocaleString('ar-EG')+'%</td><td>'+pct.toFixed(1)+'%</td><td><span class="status '+esc(ph.status)+'">'+esc(phaseStatus[ph.status]||ph.status)+'</span></td><td>'+date(ph.planned_end_date)+'</td></tr>'}).join('')||'<tr><td colspan="6" class="empty">لا توجد مراحل مسجلة.</td></tr>';
  $('tasksRows').innerHTML=tasks.map(t=>'<tr><td>'+esc(pm[t.project_id]||'—')+'</td><td>'+esc(phm[t.phase_id]||'—')+'</td><td>'+esc(t.title)+'</td><td>'+esc(t.responsible_name||'—')+'</td><td>'+Number(t.weight_percent||0).toLocaleString('ar-EG')+'%</td><td>'+Number(t.progress_percent||0).toLocaleString('ar-EG')+'%</td><td><span class="status '+esc(t.status)+'">'+esc(taskStatus[t.status]||t.status)+'</span></td><td>'+date(t.planned_end_date)+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">لم تتم إضافة مهام بعد.</td></tr>';
  $('overviewTasks').innerHTML=tasks.slice(0,10).map(t=>'<tr><td>'+esc(pm[t.project_id]||'—')+'</td><td>'+esc(t.title)+'</td><td>'+esc(t.responsible_name||'—')+'</td><td>'+Number(t.progress_percent||0).toLocaleString('ar-EG')+'%</td><td>'+esc(taskStatus[t.status]||t.status)+'</td><td>'+date(t.planned_end_date)+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">لا توجد مهام مسجلة.</td></tr>';
  $('reviewsRows').innerHTML=pending.map(u=>{const t=tasks.find(x=>x.id===u.task_id);return '<tr><td>'+esc(pm[u.project_id]||'—')+'</td><td>'+esc(t?.title||'—')+'</td><td>'+Number(u.progress_percent).toLocaleString('ar-EG')+'%</td><td>'+esc(u.notes)+'</td><td>'+date(u.created_at?.slice(0,10))+'</td><td><div class="row-actions"><button data-review="approve" data-id="'+esc(u.id)+'">اعتماد</button><button class="danger" data-review="reject" data-id="'+esc(u.id)+'">رفض</button></div></td></tr>'}).join('')||'<tr><td colspan="6" class="empty">لا توجد تحديثات معلقة.</td></tr>';
