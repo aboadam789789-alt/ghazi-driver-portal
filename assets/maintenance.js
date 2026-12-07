@@ -5,7 +5,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
   const roleAllowed = ['owner', 'system_admin', 'equipment_manager'];
-  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [], stockRows: [] };
+  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [], stockRows: [], expenses: [] };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:2}) + ' ج.م';
   const qty = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:3});
@@ -31,17 +31,18 @@
   async function refresh() {
     $('refreshBtn').disabled=true;
     try {
-      const [eq,pr,wo,pl,parts,mov,stockRows] = await Promise.all([
+      const [eq,pr,wo,pl,parts,mov,stockRows,expenses] = await Promise.all([
         sb.from('equipment').select('id,name,equipment_code,status,is_active').eq('is_active',true).order('equipment_code'),
         sb.from('projects').select('id,name').eq('is_active',true).order('name'),
         sb.from('maintenance_work_orders').select('*').order('reported_at',{ascending:false}).limit(500),
         sb.from('maintenance_plans').select('*').order('next_service_date'),
         sb.from('equipment_parts').select('*').eq('is_active',true).order('part_name'),
         sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000),
-        sb.from('equipment_part_stock').select('part_id,quantity_on_hand')
+        sb.from('equipment_part_stock').select('part_id,quantity_on_hand'),
+        sb.from('equipment_expenses').select('id,amount').eq('expense_type','maintenance').limit(5000)
       ]);
-      for (const r of [eq,pr,wo,pl,parts,mov,stockRows]) if(r.error) throw r.error;
-      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[],stockRows:stockRows.data||[]});
+      for (const r of [eq,pr,wo,pl,parts,mov,stockRows,expenses]) if(r.error) throw r.error;
+      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[],stockRows:stockRows.data||[],expenses:expenses.data||[]});
       render();
     } catch(e) { notify('pageMsg','تعذر تحميل بيانات الصيانة: '+e.message,true); }
     finally { $('refreshBtn').disabled=false; }
@@ -50,7 +51,7 @@
   function render() {
     const eqMap=Object.fromEntries(state.equipment.map(x=>[x.id,x]));
     const projectMap=Object.fromEntries(state.projects.map(x=>[x.id,x.name]));
-    const stock=stockByPart();
+    const stock=stockByPart();\n    const expenseMap=Object.fromEntries(state.expenses.map(x=>[x.id,Number(x.amount||0)]));
     const open=state.orders.filter(x=>['open','in_progress','waiting_parts','draft'].includes(x.status));
     const due=state.plans.filter(x=>x.is_active && x.next_service_date && x.next_service_date <= new Date(Date.now()+30*86400000).toISOString().slice(0,10));
     const stopped=state.equipment.filter(x=>x.status==='maintenance'||x.status==='stopped');
@@ -63,11 +64,11 @@
     $('orderProject').innerHTML=options(state.projects,'id',x=>x.name,'بدون مشروع');
     $('partSelect').innerHTML=options(state.parts,'id',x=>x.part_code+' — '+x.part_name,'اختر الصنف');
     $('movementOrder').innerHTML=options(state.orders.filter(x=>!['completed','cancelled'].includes(x.status)),'id',x=>x.work_order_no+' — '+x.title,'بدون أمر صيانة');
-    $('ordersRows').innerHTML=state.orders.length?state.orders.map(x=>'<tr><td>'+esc(x.work_order_no)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(typeLabel[x.maintenance_type]||x.maintenance_type)+'</td><td><span class="status '+esc(x.status)+'">'+esc(statusLabel[x.status]||x.status)+'</span></td><td>'+esc(date(x.reported_at))+'</td><td>'+money(Number(x.labor_cost||0)+Number(x.other_cost||0))+'</td><td><select data-status="'+esc(x.id)+'">'+[x.status,...({draft:['open','cancelled'],open:['in_progress','cancelled'],in_progress:['waiting_parts','completed','cancelled'],waiting_parts:['in_progress','cancelled']}[x.status]||[])].map(v=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+esc(statusLabel[v]||v)+'</option>').join('')+'</select></td></tr>').join(''):'<tr><td colspan="8" class="empty">لا توجد أوامر صيانة.</td></tr>';
+    $('ordersRows').innerHTML=state.orders.length?state.orders.map(x=>'<tr><td>'+esc(x.work_order_no)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(typeLabel[x.maintenance_type]||x.maintenance_type)+'</td><td><span class="status '+esc(x.status)+'">'+esc(statusLabel[x.status]||x.status)+'</span></td><td>'+esc(date(x.reported_at))+'</td><td>'+money(x.maintenance_expense_id&&expenseMap[x.maintenance_expense_id]!==undefined?expenseMap[x.maintenance_expense_id]:Number(x.labor_cost||0)+Number(x.other_cost||0))+'</td><td><select data-status="'+esc(x.id)+'">'+[x.status,...({draft:['open','cancelled'],open:['in_progress','cancelled'],in_progress:['waiting_parts','completed','cancelled'],waiting_parts:['in_progress','cancelled']}[x.status]||[])].map(v=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+esc(statusLabel[v]||v)+'</option>').join('')+'</select></td></tr>').join(''):'<tr><td colspan="8" class="empty">لا توجد أوامر صيانة.</td></tr>';
     $('plansRows').innerHTML=state.plans.length?state.plans.map(x=>'<tr><td>'+esc(x.plan_name)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.interval_days?x.interval_days+' يوم':'—')+'</td><td>'+esc(x.interval_hours?qty(x.interval_hours)+' ساعة':'—')+'</td><td>'+esc(date(x.next_service_date))+'</td><td>'+esc(x.next_service_meter?qty(x.next_service_meter):'—')+'</td><td>'+(x.is_active?'نشطة':'متوقفة')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">لا توجد خطط صيانة وقائية.</td></tr>';
     $('partsRows').innerHTML=state.parts.length?state.parts.map(x=>'<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.part_name)+'</td><td>'+esc(x.category||'—')+'</td><td>'+qty(stock[x.id]||0)+' '+esc(x.unit)+'</td><td>'+qty(x.minimum_stock)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(stock[x.id]||0)<=Number(x.minimum_stock||0)?'<span class="low-stock">مخزون منخفض</span>':'متاح')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">لا توجد أصناف قطع غيار.</td></tr>';
     $('movementsRows').innerHTML=state.movements.slice(0,100).map(x=>'<tr><td>'+esc(date(x.transaction_date))+'</td><td>'+esc(state.parts.find(p=>p.id===x.part_id)?.part_name||'—')+'</td><td>'+esc({receipt:'استلام',issue:'صرف',adjustment_in:'تسوية إضافة',adjustment_out:'تسوية خصم',return:'مرتجع'}[x.transaction_type]||x.transaction_type)+'</td><td>'+qty(x.quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+esc(x.reference_no||'—')+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">لا توجد حركات مخزون.</td></tr>';
-    $('overviewRows').innerHTML=state.orders.slice(0,8).map(x=>'<tr><td>'+esc(x.work_order_no)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(statusLabel[x.status]||x.status)+'</td><td>'+money(Number(x.labor_cost||0)+Number(x.other_cost||0))+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">ابدأ بإنشاء أول أمر صيانة.</td></tr>';
+    $('overviewRows').innerHTML=state.orders.slice(0,8).map(x=>'<tr><td>'+esc(x.work_order_no)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(statusLabel[x.status]||x.status)+'</td><td>'+money(x.maintenance_expense_id&&expenseMap[x.maintenance_expense_id]!==undefined?expenseMap[x.maintenance_expense_id]:Number(x.labor_cost||0)+Number(x.other_cost||0))+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">ابدأ بإنشاء أول أمر صيانة.</td></tr>';
     $('overviewPartsRows').innerHTML=state.parts.slice(0,8).map(x=>'<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.part_name)+'</td><td>'+qty(stock[x.id]||0)+'</td><td>'+qty(x.minimum_stock)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا توجد أصناف مسجلة.</td></tr>';
     $('partsSummary').textContent=state.parts.length+' صنف · '+state.movements.length+' حركة مخزون';
     $('ordersSummary').textContent=state.orders.length+' أمر صيانة';
