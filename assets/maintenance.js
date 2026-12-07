@@ -37,7 +37,8 @@
         sb.from('maintenance_work_orders').select('*').order('reported_at',{ascending:false}).limit(500),
         sb.from('maintenance_plans').select('*').order('next_service_date'),
         sb.from('equipment_parts').select('*').eq('is_active',true).order('part_name'),
-        sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000),\n        sb.from('equipment_part_stock').select('part_id,quantity_on_hand')
+        sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000),
+        sb.from('equipment_part_stock').select('part_id,quantity_on_hand')
       ]);
       for (const r of [eq,pr,wo,pl,parts,mov,stockRows]) if(r.error) throw r.error;
       Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[],stockRows:stockRows.data||[]});
@@ -45,14 +46,7 @@
     } catch(e) { notify('pageMsg','تعذر تحميل بيانات الصيانة: '+e.message,true); }
     finally { $('refreshBtn').disabled=false; }
   }
-  function stockByPart() {
-    const result={};
-    state.movements.forEach(m=>{
-      const sign=['receipt','adjustment_in','return'].includes(m.transaction_type)?1:-1;
-      result[m.part_id]=(result[m.part_id]||0)+sign*Number(m.quantity||0);
-    });
-    return result;
-  }
+  function stockByPart() { return Object.fromEntries(state.stockRows.map(x=>[x.part_id,Number(x.quantity_on_hand||0)])); }
   function render() {
     const eqMap=Object.fromEntries(state.equipment.map(x=>[x.id,x]));
     const projectMap=Object.fromEntries(state.projects.map(x=>[x.id,x.name]));
