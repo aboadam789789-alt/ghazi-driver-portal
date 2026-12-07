@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مركز التطبيقات | EL-GHAZY ERP</title>
+<link rel="stylesheet" href="assets/erp-theme.css">
+<link rel="stylesheet" href="assets/erp-workspace.css">
+<style>
+.launcher-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:8px 0 22px;flex-wrap:wrap}
+.launcher-head h2{font-size:24px!important;margin:0 0 6px}
+.launcher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.app-card{display:flex;flex-direction:column;gap:12px;min-height:180px;padding:20px;background:#fff;border:1px solid var(--eg-line);border-radius:12px;box-shadow:var(--eg-shadow);color:var(--eg-ink);text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s}
+.app-card:hover{transform:translateY(-2px);border-color:var(--eg-gold);box-shadow:0 8px 22px #1e293b12}
+.app-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--eg-gold-soft);color:#73571e;font-size:24px;font-weight:700}
+.app-card h3{margin:0;font-size:16px;color:var(--eg-ink)}
+.app-card p{margin:0;color:var(--eg-muted);font-size:13px;line-height:1.7}
+.app-open{margin-top:auto;color:#8a6a28;font-size:12px;font-weight:700}
+.app-card.planned{background:#f8f9fa;border-style:dashed;cursor:default;box-shadow:none}
+.app-card.planned:hover{transform:none;border-color:var(--eg-line)}
+.planned-label{margin-top:auto;color:#7c8793;font-size:12px;font-weight:700}
+@media(max-width:560px){.launcher-head h2{font-size:20px!important}.app-card{min-height:155px;padding:16px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><img class="company-logo" src="/assets/el-ghazy-logo.webp" alt="شعار شركة الغازي للمقاولات والتوريدات"><div><h1>شركة الغازي للمقاولات والتوريدات</h1><small>EL-GHAZY ERP · مركز التطبيقات</small></div></header>
+<nav class="erp-nav" aria-label="التنقل الرئيسي"><a href="apps.html" aria-current="page">مركز التطبيقات</a><a href="admin.html">التشغيل والمعدات</a><a href="hr.html">الموارد البشرية</a><a href="finance.html">التقارير المالية</a><a href="index.html">بوابة السائقين</a></nav>
+<section class="launcher-head"><div><h2>مركز التطبيقات</h2><p class="muted">اختار الوحدة اللي عايز تشتغل عليها.</p></div><span class="muted">EL-GHAZY ERP</span></section>
+<section class="launcher-grid" aria-label="وحدات النظام">
+<a class="app-card" href="admin.html"><span class="app-icon">⚙</span><h3>التشغيل وإدارة المعدات</h3><p>مراجعة سجلات التشغيل، متابعة الأسطول، واعتماد العمليات.</p><span class="app-open">فتح الوحدة ←</span></a>
+<a class="app-card" href="hr.html"><span class="app-icon">♙</span><h3>الموارد البشرية</h3><p>ملفات الموظفين، الأقسام، الحضور، الإجازات والرواتب.</p><span class="app-open">فتح الوحدة ←</span></a>
+<a class="app-card" href="finance.html"><span class="app-icon">ج.م</span><h3>التقارير المالية</h3><p>تكاليف المشروعات، العمالة، المعدات، التوريدات والعقود.</p><span class="app-open">فتح الوحدة ←</span></a>
+<a class="app-card" href="index.html"><span class="app-icon">▣</span><h3>بوابة السائقين</h3><p>تسجيل قراءات العدادات وساعات التشغيل وإرسالها للمراجعة.</p><span class="app-open">فتح البوابة ←</span></a>
+<div class="app-card planned"><span class="app-icon">⌁</span><h3>صيانة المعدات وأوامر الشغل</h3><p>الصيانة الوقائية، البلاغات، أوامر الإصلاح، وقطع الغيار.</p><span class="planned-label">المرحلة التالية · قيد التجهيز</span></div>
+<div class="app-card planned"><span class="app-icon">▤</span><h3>المشروعات ومتابعة التنفيذ</h3><p>المراحل، نسب الإنجاز، المهام، المعوقات، ومواعيد التسليم.</p><span class="planned-label">المرحلة التالية · قيد التجهيز</span></div>
+</section>
+</main></body></html>
