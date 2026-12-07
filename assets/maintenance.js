@@ -80,7 +80,9 @@
     $('overviewPartsRows').innerHTML=state.parts.slice(0,8).map(x=>'<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.part_name)+'</td><td>'+qty(stock[x.id]||0)+'</td><td>'+qty(x.minimum_stock)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا توجد أصناف مسجلة.</td></tr>';
     $('partsSummary').textContent=state.parts.length+' صنف · '+state.movements.length+' حركة مخزون';
     $('ordersSummary').textContent=state.orders.length+' أمر صيانة';
+    const selectedEquipment=$('historyEquipment').value;
     $('historyEquipment').innerHTML=options(state.equipment,'id',x=>x.equipment_code+' — '+x.name,'اختر المعدة');
+    $('historyEquipment').value=state.equipment.some(x=>x.id===selectedEquipment)?selectedEquipment:(state.equipment[0]?.id||'');
     renderEquipmentHistory();
   }
   function renderEquipmentHistory(){
