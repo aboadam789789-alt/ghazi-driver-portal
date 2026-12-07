@@ -5,49 +5,95 @@
 <title>صيانة المعدات | EL-GHAZY ERP</title>
 <link rel="stylesheet" href="assets/erp-theme.css"><link rel="stylesheet" href="assets/erp-workspace.css">
 <style>
-.maint-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
-.maint-head h2{font-size:23px!important;margin:0 0 5px}
-.notice{padding:12px 15px;background:#fff8e8;border:1px solid #ead8a8;border-radius:9px;color:#6f5724;font-size:13px;line-height:1.8;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:#fff;border:1px solid var(--eg-line);border-radius:10px;padding:16px;box-shadow:var(--eg-shadow)}
-.kpi small{display:block;color:var(--eg-muted)}.kpi strong{display:block;font-size:25px;color:var(--eg-ink);margin-top:8px}
-.maint-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.maint-tabs button{background:#edf0f3;color:#475362}.maint-tabs button.active{background:var(--eg-gold);color:#272d35}
-.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.module{background:#fff;border:1px solid var(--eg-line);border-radius:11px;padding:18px;min-height:150px}
-.module .symbol{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--eg-gold-soft);color:#806322;font-size:20px;margin-bottom:12px}
-.module h3{font-size:15px;margin:0 0 7px}.module p{font-size:12px;line-height:1.8;color:var(--eg-muted);margin:0}
-.empty-state{text-align:center;padding:34px 15px;color:var(--eg-muted);border:1px dashed #d9dee5;border-radius:10px;background:#fafbfc}
-.empty-state strong{display:block;color:#46515d;margin-bottom:7px}
-@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.kpis,.module-grid{grid-template-columns:1fr}.maint-head h2{font-size:20px!important}}
-</style></head>
+:root{--m-gold:#c5a04a}
+.maint-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}.maint-head h2{font-size:23px!important;margin:0 0 5px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--eg-line);border-radius:10px;padding:16px;box-shadow:var(--eg-shadow)}.kpi small{display:block;color:var(--eg-muted)}.kpi strong{display:block;font-size:26px;color:var(--eg-ink);margin-top:8px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#edf0f3;color:#475362}.tabs button.active{background:var(--eg-gold);color:#252b35}
+.panel{background:#fff;border:1px solid var(--eg-line);border-radius:11px;padding:18px;margin:14px 0;box-shadow:var(--eg-shadow)}
+.panel h3{font-size:16px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:#536171;font-weight:650;margin:0 0 6px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #dce2e9;border-radius:7px;background:#fff;color:#27313d;font:inherit;min-height:40px}
+textarea{min-height:74px;resize:vertical}.field{min-width:0}.span-all{grid-column:1/-1}
+button{border:0;border-radius:7px;padding:10px 15px;background:var(--m-gold);color:#252b35;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.secondary{background:#edf0f3;color:#46515d}.row-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.table-wrap{overflow:auto}table{width:100%;min-width:760px;border-collapse:collapse}th,td{text-align:right;padding:11px;border-bottom:1px solid var(--eg-line);font-size:13px;vertical-align:middle}th{background:#f5f6f7;color:#596574;white-space:nowrap}td select{min-width:130px;padding:7px}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf0f3;font-size:11px;white-space:nowrap}.status.open{background:#fff2d8;color:#805b13}.status.in_progress{background:#e5f0fb;color:#285b88}.status.completed{background:#e2f3ea;color:#246b48}.status.waiting_parts{background:#fcebdc;color:#8a5421}.status.cancelled{background:#f8e5e5;color:#934242}
+.low-stock{color:#a04432;font-weight:700}.empty{text-align:center;padding:25px;color:var(--eg-muted)}.msg{padding:11px 13px;border-radius:8px;background:#edf5f0;color:#286044;margin:12px 0;font-size:13px}.msg.error{background:#fff0ef;color:#9b3830}.hidden{display:none!important}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 12px}.hint{color:var(--eg-muted);font-size:12px;line-height:1.8}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.kpis,.grid{grid-template-columns:1fr}.maint-head h2{font-size:20px!important}.panel{padding:13px}.span-all{grid-column:auto}}
+</style>
+</head>
 <body><main class="wrap">
 <header class="brand"><img class="company-logo" src="/assets/el-ghazy-logo.webp" alt="شعار شركة الغازي للمقاولات والتوريدات"><div><h1>شركة الغازي للمقاولات والتوريدات</h1><small>EL-GHAZY ERP · إدارة صيانة المعدات</small></div></header>
 <nav class="erp-nav" aria-label="التنقل الرئيسي"><a href="apps.html">مركز التطبيقات</a><a href="admin.html">التشغيل والمعدات</a><a href="maintenance.html" aria-current="page">الصيانة</a><a href="hr.html">الموارد البشرية</a><a href="finance.html">التقارير المالية</a></nav>
-<section class="maint-head"><div><h2>إدارة صيانة المعدات</h2><small>متابعة حالة الأسطول وخطط الصيانة وأوامر الإصلاح.</small></div><span class="muted">EL-GHAZY · Maintenance</span></section>
-<div class="notice"><strong>نسخة تصميم أولية:</strong> الواجهة جاهزة للمعاينة فقط. لم يتم ربطها بقاعدة البيانات أو تفعيل الحفظ؛ سيتم ذلك بعد اعتماد هيكل الجداول وسياسات الصلاحيات.</div>
-<section class="kpis" aria-label="مؤشرات الصيانة">
-<div class="kpi"><small>إجمالي المعدات النشطة</small><strong>—</strong></div>
-<div class="kpi"><small>أوامر صيانة مفتوحة</small><strong>—</strong></div>
-<div class="kpi"><small>صيانة مستحقة قريبًا</small><strong>—</strong></div>
-<div class="kpi"><small>معدات متوقفة للصيانة</small><strong>—</strong></div>
+<section class="maint-head"><div><h2>إدارة صيانة المعدات</h2><small>أوامر الإصلاح، الصيانة الوقائية، وقطع الغيار في مكان واحد.</small></div><div class="row-actions"><span id="userName" class="hint"></span><button id="refreshBtn" class="secondary" type="button">تحديث البيانات</button><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></section>
+<div id="pageMsg" class="msg hidden" role="status"></div>
+<section id="loginPanel" class="panel" style="max-width:460px;margin:35px auto"><h3>دخول إدارة الصيانة</h3><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></div><div class="field" style="margin-top:12px"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div><button id="loginBtn" type="button" style="width:100%;margin-top:16px">تسجيل الدخول</button><div id="loginMsg" class="msg hidden" role="alert"></div></section>
+<section id="maintenanceApp" class="hidden">
+<div class="kpis">
+<div class="kpi"><small>المعدات النشطة</small><strong id="kpiEquipment">—</strong></div>
+<div class="kpi"><small>أوامر مفتوحة أو قيد التنفيذ</small><strong id="kpiOpen">—</strong></div>
+<div class="kpi"><small>صيانة مستحقة خلال 30 يومًا</small><strong id="kpiDue">—</strong></div>
+<div class="kpi"><small>معدات متوقفة / تحت الصيانة</small><strong id="kpiStopped">—</strong></div>
+</div>
+<div class="tabs" role="tablist" aria-label="وحدات الصيانة">
+<button class="active" type="button" data-tab="overview">نظرة عامة</button><button type="button" data-tab="orders">أوامر الصيانة</button><button type="button" data-tab="plans">الصيانة الوقائية</button><button type="button" data-tab="parts">قطع الغيار والمخزون</button>
+</div>
+<section data-panel="overview">
+<div class="panel"><div class="subhead"><h3>آخر أوامر الصيانة</h3><span id="ordersSummary" class="hint"></span></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>المعدة</th><th>الوصف</th><th>الحالة</th><th>التكلفة المباشرة</th></tr></thead><tbody id="overviewRows"><tr><td colspan="5" class="empty">تحميل...</td></tr></tbody></table></div></div>
+<div class="panel"><div class="subhead"><h3>ملخص قطع الغيار</h3><span id="partsSummary" class="hint"></span></div><p class="hint">رصيد المخزون محسوب من سجل الحركات، وليس رقمًا يدويًا قابلًا للتعديل.</p><div class="table-wrap"><table><thead><tr><th>كود الصنف</th><th>الصنف</th><th>الرصيد</th><th>حد إعادة الطلب</th></tr></thead><tbody id="overviewPartsRows"></tbody></table></div></div>
 </section>
-<div class="maint-tabs" role="tablist"><button class="active" type="button" data-view="overview">نظرة عامة</button><button type="button" data-view="orders">أوامر الشغل</button><button type="button" data-view="plans">الصيانة الوقائية</button><button type="button" data-view="parts">قطع الغيار</button></div>
-<section id="overview" class="module-grid">
-<article class="module"><div class="symbol">▣</div><h3>ملف صيانة المعدة</h3><p>سجل تاريخي لكل معدة: الأعطال، الإصلاحات، ساعات التشغيل، وتكلفة الصيانة.</p></article>
-<article class="module"><div class="symbol">⚒</div><h3>أوامر الشغل</h3><p>فتح بلاغ عطل، تحديد الأولوية، المسؤول، وقت التوقف، والإصلاح والاعتماد.</p></article>
-<article class="module"><div class="symbol">◷</div><h3>الصيانة الوقائية</h3><p>جدولة الصيانة حسب التاريخ أو ساعات التشغيل وقراءات العداد.</p></article>
-<article class="module"><div class="symbol">▤</div><h3>قطع الغيار</h3><p>الأصناف، أرصدة المخزون، الصرف على أمر الشغل، والموردين والتكلفة.</p></article>
-<article class="module"><div class="symbol">ج.م</div><h3>تكاليف الصيانة</h3><p>تجميع قطع الغيار والمصنعية والخدمات الخارجية وربطها بالمعدة والمشروع.</p></article>
-<article class="module"><div class="symbol">↗</div><h3>مؤشرات الاعتمادية</h3><p>وقت التوقف، تكرار الأعطال، تكلفة المعدة، والالتزام بمواعيد الصيانة.</p></article>
+<section data-panel="orders" hidden>
+<div class="panel"><h3>إنشاء أمر صيانة جديد</h3><form id="orderForm"><div class="grid">
+<div class="field"><label for="orderNo">رقم أمر الصيانة</label><input id="orderNo" maxlength="50" required></div>
+<div class="field"><label for="equipmentSelect">المعدة</label><select id="equipmentSelect" required></select></div>
+<div class="field"><label for="orderProject">المشروع</label><select id="orderProject"></select></div>
+<div class="field"><label for="orderTitle">عنوان العطل / العمل</label><input id="orderTitle" maxlength="180" required></div>
+<div class="field"><label for="orderType">نوع الصيانة</label><select id="orderType"><option value="corrective">إصلاح عطل</option><option value="preventive">صيانة وقائية</option><option value="inspection">فحص</option><option value="emergency">طارئة</option></select></div>
+<div class="field"><label for="orderPriority">الأولوية</label><select id="orderPriority"><option value="low">منخفضة</option><option value="medium" selected>متوسطة</option><option value="high">عالية</option><option value="critical">حرجة</option></select></div>
+<div class="field"><label for="orderMeter">قراءة العداد وقت البلاغ</label><input id="orderMeter" type="number" min="0" step="0.01"></div>
+<div class="field span-all"><label for="orderDescription">وصف المشكلة / الأعمال المطلوبة</label><textarea id="orderDescription" maxlength="3000"></textarea></div>
+</div><div class="row-actions"><button id="orderSave" type="submit">إنشاء أمر الصيانة</button></div><div id="orderMsg" class="msg hidden"></div></form></div>
+<div class="panel"><div class="subhead"><h3>سجل أوامر الصيانة</h3><span class="hint">تغيير الحالة يتم وفق صلاحية الحساب.</span></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>المعدة</th><th>العنوان</th><th>النوع</th><th>الحالة</th><th>تاريخ البلاغ</th><th>المصنعية + أخرى</th><th>تحديث الحالة</th></tr></thead><tbody id="ordersRows"><tr><td colspan="8" class="empty">تحميل...</td></tr></tbody></table></div></div>
 </section>
-<section id="orders" class="empty-state" hidden><strong>أوامر الشغل</strong>ستظهر هنا أوامر الصيانة المفتوحة وسجل الإصلاح بعد ربط قاعدة البيانات.</section>
-<section id="plans" class="empty-state" hidden><strong>خطط الصيانة الوقائية</strong>ستظهر هنا مواعيد الصيانة حسب الوقت وساعات التشغيل.</section>
-<section id="parts" class="empty-state" hidden><strong>قطع الغيار</strong>ستظهر هنا الأصناف والأرصدة وحركات الصرف والشراء.</section>
-</main>
-<script>
-document.querySelectorAll('.maint-tabs button').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('.maint-tabs button').forEach(x=>x.classList.toggle('active',x===btn));
- ['overview','orders','plans','parts'].forEach(id=>document.getElementById(id).hidden=id!==btn.dataset.view);
-}));
-</script></body></html>
+<section data-panel="plans" hidden>
+<div class="panel"><h3>إضافة خطة صيانة وقائية</h3><form id="planForm"><div class="grid">
+<div class="field"><label for="planName">اسم الخطة</label><input id="planName" maxlength="180" required></div>
+<div class="field"><label for="planEquipment">المعدة</label><select id="planEquipment" required></select></div>
+<div class="field"><label for="planDays">التكرار بالأيام</label><input id="planDays" type="number" min="1"></div>
+<div class="field"><label for="planHours">التكرار بساعات التشغيل</label><input id="planHours" type="number" min="1" step="0.1"></div>
+<div class="field"><label for="planLastDate">تاريخ آخر صيانة</label><input id="planLastDate" type="date"></div>
+<div class="field"><label for="planNextDate">موعد الصيانة القادم</label><input id="planNextDate" type="date"></div>
+<div class="field"><label for="planLastMeter">قراءة العداد السابقة</label><input id="planLastMeter" type="number" min="0" step="0.1"></div>
+<div class="field"><label for="planNextMeter">قراءة العداد القادمة</label><input id="planNextMeter" type="number" min="0" step="0.1"></div>
+<div class="field span-all"><label for="planNotes">قائمة الفحص / ملاحظات</label><textarea id="planNotes" maxlength="2000"></textarea></div>
+</div><div class="row-actions"><button id="planSave" type="submit">حفظ الخطة</button></div><div id="planMsg" class="msg hidden"></div></form></div>
+<div class="panel"><h3>جدول الصيانة الوقائية</h3><div class="table-wrap"><table><thead><tr><th>الخطة</th><th>المعدة</th><th>كل (يوم)</th><th>كل (ساعة تشغيل)</th><th>الموعد القادم</th><th>قراءة العداد القادمة</th><th>الحالة</th></tr></thead><tbody id="plansRows"><tr><td colspan="7" class="empty">تحميل...</td></tr></tbody></table></div></div>
+</section>
+<section data-panel="parts" hidden>
+<div class="panel"><h3>إضافة صنف قطع غيار</h3><form id="partForm"><div class="grid">
+<div class="field"><label for="partCode">كود الصنف</label><input id="partCode" maxlength="60" required></div>
+<div class="field"><label for="partName">اسم الصنف</label><input id="partName" maxlength="180" required></div>
+<div class="field"><label for="partCategory">التصنيف</label><input id="partCategory" maxlength="100"></div>
+<div class="field"><label for="partUnit">وحدة القياس</label><input id="partUnit" maxlength="30" value="قطعة"></div>
+<div class="field"><label for="partMinimum">حد إعادة الطلب</label><input id="partMinimum" type="number" min="0" step="0.001" value="0"></div>
+<div class="field"><label for="partCost">تكلفة الوحدة التقديرية</label><input id="partCost" type="number" min="0" step="0.01" value="0"></div>
+<div class="field span-all"><label for="partNotes">ملاحظات</label><input id="partNotes" maxlength="500"></div>
+</div><div class="row-actions"><button id="partSave" type="submit">إضافة الصنف</button></div><div id="partMsg" class="msg hidden"></div></form></div>
+<div class="panel"><h3>تسجيل استلام أو صرف أو تسوية</h3><form id="movementForm"><div class="grid">
+<div class="field"><label for="partSelect">الصنف</label><select id="partSelect" required></select></div>
+<div class="field"><label for="movementType">نوع الحركة</label><select id="movementType"><option value="receipt">استلام مخزون</option><option value="issue">صرف لأمر صيانة</option><option value="return">مرتجع</option><option value="adjustment_in">تسوية إضافة</option><option value="adjustment_out">تسوية خصم</option></select></div>
+<div class="field"><label for="movementOrder">أمر الصيانة المرتبط</label><select id="movementOrder"></select></div>
+<div class="field"><label for="movementQty">الكمية</label><input id="movementQty" type="number" min="0.001" step="0.001" required></div>
+<div class="field"><label for="movementCost">تكلفة الوحدة</label><input id="movementCost" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="movementRef">رقم المرجع</label><input id="movementRef" maxlength="100"></div>
+<div class="field span-all"><label for="movementNotes">ملاحظات الحركة</label><input id="movementNotes" maxlength="500"></div>
+</div><div class="row-actions"><button id="movementSave" type="submit">تسجيل الحركة</button></div><div id="movementMsg" class="msg hidden"></div></form><p class="hint">النظام يمنع صرف كمية أكبر من الرصيد المتاح. لا يمكن تعديل أو حذف الحركات بعد تسجيلها؛ التصحيح يتم بحركة عكسية موثقة.</p></div>
+<div class="panel"><div class="subhead"><h3>أرصدة قطع الغيار</h3><span class="hint">الرصيد محسوب آليًا من سجل الحركات.</span></div><div class="table-wrap"><table><thead><tr><th>الكود</th><th>الصنف</th><th>التصنيف</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>تكلفة الوحدة</th><th>التنبيه</th></tr></thead><tbody id="partsRows"></tbody></table></div></div>
+<div class="panel"><h3>سجل حركات المخزون</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الحركة</th><th>الكمية</th><th>تكلفة الوحدة</th><th>المرجع</th></tr></thead><tbody id="movementsRows"></tbody></table></div></div>
+</section>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/maintenance.js"></script>
+</body></html>
