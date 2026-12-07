@@ -81,8 +81,9 @@
     $('ordersSummary').textContent=state.orders.length+' أمر صيانة';
   }
   async function createOrder(e) {
-    e.preventDefault(); assertWritable(); const btn=$('orderSave'); btn.disabled=true;
+    e.preventDefault(); const btn=$('orderSave'); btn.disabled=true;
     try {
+      assertWritable();
       const payload={work_order_no:$('orderNo').value.trim(),equipment_id:$('equipmentSelect').value,project_id:$('orderProject').value||null,title:$('orderTitle').value.trim(),description:$('orderDescription').value.trim()||null,maintenance_type:$('orderType').value,priority:$('orderPriority').value,status:'open',meter_reading:$('orderMeter').value?Number($('orderMeter').value):null,labor_cost:Number($('orderLaborCost').value||0),other_cost:Number($('orderOtherCost').value||0),created_by:state.user.id};
       if(!payload.equipment_id) throw new Error('اختر المعدة.');
       const {error}=await sb.from('maintenance_work_orders').insert(payload); if(error) throw error;
@@ -91,8 +92,9 @@
   }
   function nextOrderNo(){return 'MNT-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+String(state.orders.length+1).padStart(3,'0');}
   async function createPlan(e){
-    e.preventDefault(); assertWritable(); const btn=$('planSave');btn.disabled=true;
+    e.preventDefault(); const btn=$('planSave');btn.disabled=true;
     try{
+      assertWritable();
       const payload={plan_name:$('planName').value.trim(),equipment_id:$('planEquipment').value,interval_days:$('planDays').value?Number($('planDays').value):null,interval_hours:$('planHours').value?Number($('planHours').value):null,last_service_date:$('planLastDate').value||null,next_service_date:$('planNextDate').value||null,last_service_meter:$('planLastMeter').value?Number($('planLastMeter').value):null,next_service_meter:$('planNextMeter').value?Number($('planNextMeter').value):null,notes:$('planNotes').value.trim()||null,created_by:state.user.id};
       if(!payload.equipment_id) throw new Error('اختر المعدة.');
       if(!payload.interval_days&&!payload.interval_hours) throw new Error('حدد فترة بالأيام أو ساعات التشغيل.');
@@ -101,16 +103,18 @@
     }catch(e2){notify('planMsg',e2.message,true)}finally{btn.disabled=false}
   }
   async function createPart(e){
-    e.preventDefault(); assertWritable();const btn=$('partSave');btn.disabled=true;
+    e.preventDefault();const btn=$('partSave');btn.disabled=true;
     try{
+      assertWritable();
       const payload={part_code:$('partCode').value.trim(),part_name:$('partName').value.trim(),category:$('partCategory').value.trim()||null,unit:$('partUnit').value.trim()||'قطعة',minimum_stock:Number($('partMinimum').value||0),unit_cost:Number($('partCost').value||0),notes:$('partNotes').value.trim()||null,created_by:state.user.id};
       const {error}=await sb.from('equipment_parts').insert(payload);if(error)throw error;
       notify('partMsg','تمت إضافة الصنف. سجّل رصيدًا افتتاحيًا من نموذج حركة المخزون.');$('partForm').reset();await refresh();
     }catch(e2){notify('partMsg',e2.message,true)}finally{btn.disabled=false}
   }
   async function createMovement(e){
-    e.preventDefault(); assertWritable();const btn=$('movementSave');btn.disabled=true;
+    e.preventDefault();const btn=$('movementSave');btn.disabled=true;
     try{
+      assertWritable();
       const {error}=await sb.rpc('record_maintenance_part_transaction',{p_part_id:$('partSelect').value,p_work_order_id:$('movementOrder').value||null,p_transaction_type:$('movementType').value,p_quantity:Number($('movementQty').value),p_unit_cost:Number($('movementCost').value||0),p_reference_no:$('movementRef').value.trim()||null,p_notes:$('movementNotes').value.trim()||null});
       if(error)throw error;
       notify('movementMsg','تم تسجيل حركة المخزون وتحديث الرصيد.');$('movementForm').reset();await refresh();
