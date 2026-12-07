@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صيانة المعدات | EL-GHAZY ERP</title>
+<link rel="stylesheet" href="assets/erp-theme.css"><link rel="stylesheet" href="assets/erp-workspace.css">
+<style>
+.maint-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
+.maint-head h2{font-size:23px!important;margin:0 0 5px}
+.notice{padding:12px 15px;background:#fff8e8;border:1px solid #ead8a8;border-radius:9px;color:#6f5724;font-size:13px;line-height:1.8;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--eg-line);border-radius:10px;padding:16px;box-shadow:var(--eg-shadow)}
+.kpi small{display:block;color:var(--eg-muted)}.kpi strong{display:block;font-size:25px;color:var(--eg-ink);margin-top:8px}
+.maint-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.maint-tabs button{background:#edf0f3;color:#475362}.maint-tabs button.active{background:var(--eg-gold);color:#272d35}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.module{background:#fff;border:1px solid var(--eg-line);border-radius:11px;padding:18px;min-height:150px}
+.module .symbol{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--eg-gold-soft);color:#806322;font-size:20px;margin-bottom:12px}
+.module h3{font-size:15px;margin:0 0 7px}.module p{font-size:12px;line-height:1.8;color:var(--eg-muted);margin:0}
+.empty-state{text-align:center;padding:34px 15px;color:var(--eg-muted);border:1px dashed #d9dee5;border-radius:10px;background:#fafbfc}
+.empty-state strong{display:block;color:#46515d;margin-bottom:7px}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.kpis,.module-grid{grid-template-columns:1fr}.maint-head h2{font-size:20px!important}}
+</style></head>
+<body><main class="wrap">
+<header class="brand"><img class="company-logo" src="/assets/el-ghazy-logo.webp" alt="شعار شركة الغازي للمقاولات والتوريدات"><div><h1>شركة الغازي للمقاولات والتوريدات</h1><small>EL-GHAZY ERP · إدارة صيانة المعدات</small></div></header>
+<nav class="erp-nav" aria-label="التنقل الرئيسي"><a href="apps.html">مركز التطبيقات</a><a href="admin.html">التشغيل والمعدات</a><a href="maintenance.html" aria-current="page">الصيانة</a><a href="hr.html">الموارد البشرية</a><a href="finance.html">التقارير المالية</a></nav>
+<section class="maint-head"><div><h2>إدارة صيانة المعدات</h2><small>متابعة حالة الأسطول وخطط الصيانة وأوامر الإصلاح.</small></div><span class="muted">EL-GHAZY · Maintenance</span></section>
+<div class="notice"><strong>نسخة تصميم أولية:</strong> الواجهة جاهزة للمعاينة فقط. لم يتم ربطها بقاعدة البيانات أو تفعيل الحفظ؛ سيتم ذلك بعد اعتماد هيكل الجداول وسياسات الصلاحيات.</div>
+<section class="kpis" aria-label="مؤشرات الصيانة">
+<div class="kpi"><small>إجمالي المعدات النشطة</small><strong>—</strong></div>
+<div class="kpi"><small>أوامر صيانة مفتوحة</small><strong>—</strong></div>
+<div class="kpi"><small>صيانة مستحقة قريبًا</small><strong>—</strong></div>
+<div class="kpi"><small>معدات متوقفة للصيانة</small><strong>—</strong></div>
+</section>
+<div class="maint-tabs" role="tablist"><button class="active" type="button" data-view="overview">نظرة عامة</button><button type="button" data-view="orders">أوامر الشغل</button><button type="button" data-view="plans">الصيانة الوقائية</button><button type="button" data-view="parts">قطع الغيار</button></div>
+<section id="overview" class="module-grid">
+<article class="module"><div class="symbol">▣</div><h3>ملف صيانة المعدة</h3><p>سجل تاريخي لكل معدة: الأعطال، الإصلاحات، ساعات التشغيل، وتكلفة الصيانة.</p></article>
+<article class="module"><div class="symbol">⚒</div><h3>أوامر الشغل</h3><p>فتح بلاغ عطل، تحديد الأولوية، المسؤول، وقت التوقف، والإصلاح والاعتماد.</p></article>
+<article class="module"><div class="symbol">◷</div><h3>الصيانة الوقائية</h3><p>جدولة الصيانة حسب التاريخ أو ساعات التشغيل وقراءات العداد.</p></article>
+<article class="module"><div class="symbol">▤</div><h3>قطع الغيار</h3><p>الأصناف، أرصدة المخزون، الصرف على أمر الشغل، والموردين والتكلفة.</p></article>
+<article class="module"><div class="symbol">ج.م</div><h3>تكاليف الصيانة</h3><p>تجميع قطع الغيار والمصنعية والخدمات الخارجية وربطها بالمعدة والمشروع.</p></article>
+<article class="module"><div class="symbol">↗</div><h3>مؤشرات الاعتمادية</h3><p>وقت التوقف، تكرار الأعطال، تكلفة المعدة، والالتزام بمواعيد الصيانة.</p></article>
+</section>
+<section id="orders" class="empty-state" hidden><strong>أوامر الشغل</strong>ستظهر هنا أوامر الصيانة المفتوحة وسجل الإصلاح بعد ربط قاعدة البيانات.</section>
+<section id="plans" class="empty-state" hidden><strong>خطط الصيانة الوقائية</strong>ستظهر هنا مواعيد الصيانة حسب الوقت وساعات التشغيل.</section>
+<section id="parts" class="empty-state" hidden><strong>قطع الغيار</strong>ستظهر هنا الأصناف والأرصدة وحركات الصرف والشراء.</section>
+</main>
+<script>
+document.querySelectorAll('.maint-tabs button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.maint-tabs button').forEach(x=>x.classList.toggle('active',x===btn));
+ ['overview','orders','plans','parts'].forEach(id=>document.getElementById(id).hidden=id!==btn.dataset.view);
+}));
+</script></body></html>
