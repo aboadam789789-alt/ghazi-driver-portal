@@ -1,0 +1,147 @@
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://csogzlzqinczlxdotfmb.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_0xEG3oh5o_bPX3C42dBwcQ_Uk3-4SEt';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = id => document.getElementById(id);
+  const roleAllowed = ['owner', 'system_admin', 'equipment_manager'];
+  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [] };
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:2}) + ' ج.م';
+  const qty = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:3});
+  const date = value => value ? new Date(value).toLocaleDateString('ar-EG') : '—';
+  const statusLabel = {draft:'مسودة',open:'مفتوح',in_progress:'قيد التنفيذ',waiting_parts:'بانتظار قطع غيار',completed:'مكتمل',cancelled:'ملغي'};
+  const typeLabel = {corrective:'إصلاح عطل',preventive:'وقائية',inspection:'فحص',emergency:'طارئة'};
+  function notify(id, text, error=false) { const el=$(id); el.textContent=text; el.classList.remove('hidden'); el.classList.toggle('error',error); }
+  function hide(id) { $(id).classList.add('hidden'); }
+  function options(rows, value, label, first) { return (first ? '<option value="">'+first+'</option>' : '') + rows.map(x=>'<option value="'+esc(x[value])+'">'+esc(label(x))+'</option>').join(''); }
+  async function requireSession() {
+    const {data:{session}} = await sb.auth.getSession();
+    if (!session) return;
+    state.user=session.user;
+    const {data:profile,error}=await sb.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
+    if(error) throw error;
+    if(!profile?.is_active || !roleAllowed.includes(profile.role)) throw new Error('الحساب الحالي غير مصرح له بإدارة الصيانة.');
+    state.profile=profile;
+    $('loginPanel').classList.add('hidden');
+    $('maintenanceApp').classList.remove('hidden');
+    $('userName').textContent=profile.full_name || 'مستخدم النظام';
+    await refresh();
+  }
+  async function refresh() {
+    $('refreshBtn').disabled=true;
+    try {
+      const [eq,pr,wo,pl,parts,mov] = await Promise.all([
+        sb.from('equipment').select('id,name,equipment_code,status,is_active').eq('is_active',true).order('equipment_code'),
+        sb.from('projects').select('id,name').eq('is_active',true).order('name'),
+        sb.from('maintenance_work_orders').select('*').order('reported_at',{ascending:false}).limit(500),
+        sb.from('maintenance_plans').select('*').order('next_service_date'),
+        sb.from('equipment_parts').select('*').eq('is_active',true).order('part_name'),
+        sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000)
+      ]);
+      for (const r of [eq,pr,wo,pl,parts,mov]) if(r.error) throw r.error;
+      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[]});
+      render();
+    } catch(e) { notify('pageMsg','تعذر تحميل بيانات الصيانة: '+e.message,true); }
+    finally { $('refreshBtn').disabled=false; }
+  }
+  function stockByPart() {
+    const result={};
+    state.movements.forEach(m=>{
+      const sign=['receipt','adjustment_in','return'].includes(m.transaction_type)?1:-1;
+      result[m.part_id]=(result[m.part_id]||0)+sign*Number(m.quantity||0);
+    });
+    return result;
+  }
+  function render() {
+    const eqMap=Object.fromEntries(state.equipment.map(x=>[x.id,x]));
+    const projectMap=Object.fromEntries(state.projects.map(x=>[x.id,x.name]));
+    const stock=stockByPart();
+    const open=state.orders.filter(x=>['open','in_progress','waiting_parts','draft'].includes(x.status));
+    const due=state.plans.filter(x=>x.is_active && x.next_service_date && x.next_service_date <= new Date(Date.now()+30*86400000).toISOString().slice(0,10));
+    const stopped=state.equipment.filter(x=>x.status==='maintenance'||x.status==='stopped');
+    $('kpiEquipment').textContent=state.equipment.length;
+    $('kpiOpen').textContent=open.length;
+    $('kpiDue').textContent=due.length;
+    $('kpiStopped').textContent=stopped.length;
+    $('equipmentSelect').innerHTML=options(state.equipment,'id',x=>x.equipment_code+' — '+x.name,'اختر المعدة');
+    $('planEquipment').innerHTML=options(state.equipment,'id',x=>x.equipment_code+' — '+x.name,'اختر المعدة');
+    $('orderProject').innerHTML=options(state.projects,'id',x=>x.name,'بدون مشروع');
+    $('partSelect').innerHTML=options(state.parts,'id',x=>x.part_code+' — '+x.part_name,'اختر الصنف');
+    $('movementOrder').innerHTML=options(state.orders.filter(x=>!['completed','cancelled'].includes(x.status)),'id',x=>x.work_order_no+' — '+x.title,'بدون أمر صيانة');
+    $('ordersRows').innerHTML=state.orders.length?state.orders.map(x=>'<tr><td>'+esc(x.work_order_no)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(typeLabel[x.maintenance_type]||x.maintenance_type)+'</td><td><span class="status '+esc(x.status)+'">'+esc(statusLabel[x.status]||x.status)+'</span></td><td>'+esc(date(x.reported_at))+'</td><td>'+money(Number(x.labor_cost||0)+Number(x.other_cost||0))+'</td><td><select data-status="'+esc(x.id)+'">'+Object.entries(statusLabel).map(([v,l])=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td></tr>').join(''):'<tr><td colspan="8" class="empty">لا توجد أوامر صيانة.</td></tr>';
+    $('plansRows').innerHTML=state.plans.length?state.plans.map(x=>'<tr><td>'+esc(x.plan_name)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.interval_days?x.interval_days+' يوم':'—')+'</td><td>'+esc(x.interval_hours?qty(x.interval_hours)+' ساعة':'—')+'</td><td>'+esc(date(x.next_service_date))+'</td><td>'+esc(x.next_service_meter?qty(x.next_service_meter):'—')+'</td><td>'+(x.is_active?'نشطة':'متوقفة')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">لا توجد خطط صيانة وقائية.</td></tr>';
+    $('partsRows').innerHTML=state.parts.length?state.parts.map(x=>'<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.part_name)+'</td><td>'+esc(x.category||'—')+'</td><td>'+qty(stock[x.id]||0)+' '+esc(x.unit)+'</td><td>'+qty(x.minimum_stock)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(stock[x.id]||0)<=Number(x.minimum_stock||0)?'<span class="low-stock">مخزون منخفض</span>':'متاح')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">لا توجد أصناف قطع غيار.</td></tr>';
+    $('movementsRows').innerHTML=state.movements.slice(0,100).map(x=>'<tr><td>'+esc(date(x.transaction_date))+'</td><td>'+esc(state.parts.find(p=>p.id===x.part_id)?.part_name||'—')+'</td><td>'+esc({receipt:'استلام',issue:'صرف',adjustment_in:'تسوية إضافة',adjustment_out:'تسوية خصم',return:'مرتجع'}[x.transaction_type]||x.transaction_type)+'</td><td>'+qty(x.quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+esc(x.reference_no||'—')+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">لا توجد حركات مخزون.</td></tr>';
+    $('overviewRows').innerHTML=state.orders.slice(0,8).map(x=>'<tr><td>'+esc(x.work_order_no)+'</td><td>'+esc(eqMap[x.equipment_id]?.name||'—')+'</td><td>'+esc(x.title)+'</td><td>'+esc(statusLabel[x.status]||x.status)+'</td><td>'+money(Number(x.labor_cost||0)+Number(x.other_cost||0))+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">ابدأ بإنشاء أول أمر صيانة.</td></tr>';
+    $('partsSummary').textContent=state.parts.length+' صنف · '+state.movements.length+' حركة مخزون';
+    $('ordersSummary').textContent=state.orders.length+' أمر صيانة';
+  }
+  async function createOrder(e) {
+    e.preventDefault(); const btn=$('orderSave'); btn.disabled=true;
+    try {
+      const payload={work_order_no:$('orderNo').value.trim(),equipment_id:$('equipmentSelect').value,project_id:$('orderProject').value||null,title:$('orderTitle').value.trim(),description:$('orderDescription').value.trim()||null,maintenance_type:$('orderType').value,priority:$('orderPriority').value,status:'open',meter_reading:$('orderMeter').value?Number($('orderMeter').value):null,created_by:state.user.id};
+      if(!payload.equipment_id) throw new Error('اختر المعدة.');
+      const {error}=await sb.from('maintenance_work_orders').insert(payload); if(error) throw error;
+      notify('orderMsg','تم إنشاء أمر الصيانة بنجاح.'); $('orderForm').reset(); $('orderNo').value=nextOrderNo(); await refresh();
+    } catch(e2){notify('orderMsg',e2.message,true)} finally{btn.disabled=false}
+  }
+  function nextOrderNo(){return 'MNT-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+String(state.orders.length+1).padStart(3,'0');}
+  async function createPlan(e){
+    e.preventDefault(); const btn=$('planSave');btn.disabled=true;
+    try{
+      const payload={plan_name:$('planName').value.trim(),equipment_id:$('planEquipment').value,interval_days:$('planDays').value?Number($('planDays').value):null,interval_hours:$('planHours').value?Number($('planHours').value):null,last_service_date:$('planLastDate').value||null,next_service_date:$('planNextDate').value||null,last_service_meter:$('planLastMeter').value?Number($('planLastMeter').value):null,next_service_meter:$('planNextMeter').value?Number($('planNextMeter').value):null,notes:$('planNotes').value.trim()||null,created_by:state.user.id};
+      if(!payload.equipment_id) throw new Error('اختر المعدة.');
+      if(!payload.interval_days&&!payload.interval_hours) throw new Error('حدد فترة بالأيام أو ساعات التشغيل.');
+      const {error}=await sb.from('maintenance_plans').insert(payload);if(error)throw error;
+      notify('planMsg','تم حفظ خطة الصيانة.');$('planForm').reset();await refresh();
+    }catch(e2){notify('planMsg',e2.message,true)}finally{btn.disabled=false}
+  }
+  async function createPart(e){
+    e.preventDefault();const btn=$('partSave');btn.disabled=true;
+    try{
+      const payload={part_code:$('partCode').value.trim(),part_name:$('partName').value.trim(),category:$('partCategory').value.trim()||null,unit:$('partUnit').value.trim()||'قطعة',minimum_stock:Number($('partMinimum').value||0),unit_cost:Number($('partCost').value||0),notes:$('partNotes').value.trim()||null,created_by:state.user.id};
+      const {error}=await sb.from('equipment_parts').insert(payload);if(error)throw error;
+      notify('partMsg','تمت إضافة الصنف. سجّل رصيدًا افتتاحيًا من نموذج حركة المخزون.');$('partForm').reset();await refresh();
+    }catch(e2){notify('partMsg',e2.message,true)}finally{btn.disabled=false}
+  }
+  async function createMovement(e){
+    e.preventDefault();const btn=$('movementSave');btn.disabled=true;
+    try{
+      const {error}=await sb.rpc('record_maintenance_part_transaction',{p_part_id:$('partSelect').value,p_work_order_id:$('movementOrder').value||null,p_transaction_type:$('movementType').value,p_quantity:Number($('movementQty').value),p_unit_cost:Number($('movementCost').value||0),p_reference_no:$('movementRef').value.trim()||null,p_notes:$('movementNotes').value.trim()||null});
+      if(error)throw error;
+      notify('movementMsg','تم تسجيل حركة المخزون وتحديث الرصيد.');$('movementForm').reset();await refresh();
+    }catch(e2){notify('movementMsg',e2.message,true)}finally{btn.disabled=false}
+  }
+  async function updateStatus(id,status){
+    const order=state.orders.find(x=>x.id===id);if(!order)return;
+    if(status==='completed'&&!confirm('تأكيد إغلاق أمر الصيانة كمكتمل؟')){await refresh();return}
+    if(status==='cancelled'&&!confirm('تأكيد إلغاء أمر الصيانة؟')){await refresh();return}
+    const patch={status,updated_by:state.user.id,updated_at:new Date().toISOString()};
+    if(status==='in_progress'&&!order.started_at)patch.started_at=new Date().toISOString();
+    if(status==='completed'){patch.completed_at=new Date().toISOString();if(!order.started_at)patch.started_at=new Date().toISOString()}
+    const {error}=await sb.from('maintenance_work_orders').update(patch).eq('id',id);
+    if(error){notify('pageMsg','تعذر تغيير الحالة: '+error.message,true);await refresh();return}
+    notify('pageMsg','تم تحديث حالة أمر الصيانة.');await refresh();
+  }
+  function switchTab(tab){
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tab);
+  }
+  $('loginBtn').addEventListener('click',async()=>{
+    $('loginBtn').disabled=true;
+    try{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await requireSession()}
+    catch(e){notify('loginMsg',e.message,true)}finally{$('loginBtn').disabled=false}
+  });
+  $('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+  $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+  $('refreshBtn').addEventListener('click',refresh);
+  $('orderForm').addEventListener('submit',createOrder);
+  $('planForm').addEventListener('submit',createPlan);
+  $('partForm').addEventListener('submit',createPart);
+  $('movementForm').addEventListener('submit',createMovement);
+  $('ordersRows').addEventListener('change',e=>{const s=e.target.closest('select[data-status]');if(s)updateStatus(s.dataset.status,s.value)});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  $('orderNo').value=nextOrderNo();
+  requireSession().catch(e=>{notify('loginMsg',e.message||'تعذر التحقق من الصلاحيات',true);sb.auth.signOut()});
+})();
