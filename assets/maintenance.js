@@ -5,6 +5,8 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
   const roleAllowed = ['owner', 'system_admin', 'equipment_manager'];
+  const PREVIEW_READ_ONLY = location.hostname.endsWith('.vercel.app') && !['ghazi-driver-portal.vercel.app','ghazi-driver-portal-aboadam789789-7874.vercel.app','ghazi-driver-portal-git-main-aboadam789789-7874.vercel.app'].includes(location.hostname);
+  function assertWritable() { if (PREVIEW_READ_ONLY) throw new Error('وضع المعاينة للعرض فقط؛ لا يمكن تعديل بيانات قاعدة النظام من رابط Preview.'); }
   const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [], stockRows: [], expenses: [] };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:2}) + ' ج.م';
@@ -26,6 +28,10 @@
     $('loginPanel').classList.add('hidden');
     $('maintenanceApp').classList.remove('hidden');
     $('userName').textContent=profile.full_name || 'مستخدم النظام';
+    if (PREVIEW_READ_ONLY) {
+      notify('pageMsg','وضع المعاينة الآمن: عرض البيانات فقط. تم تعطيل إنشاء وتعديل أوامر الصيانة والخطط وقطع الغيار وحركات المخزون.',false);
+      ['orderSave','planSave','partSave','movementSave'].forEach(id => $(id).disabled = true);
+    }
     await refresh();
   }
   async function refresh() {
@@ -75,7 +81,7 @@
     $('ordersSummary').textContent=state.orders.length+' أمر صيانة';
   }
   async function createOrder(e) {
-    e.preventDefault(); const btn=$('orderSave'); btn.disabled=true;
+    e.preventDefault(); assertWritable(); const btn=$('orderSave'); btn.disabled=true;
     try {
       const payload={work_order_no:$('orderNo').value.trim(),equipment_id:$('equipmentSelect').value,project_id:$('orderProject').value||null,title:$('orderTitle').value.trim(),description:$('orderDescription').value.trim()||null,maintenance_type:$('orderType').value,priority:$('orderPriority').value,status:'open',meter_reading:$('orderMeter').value?Number($('orderMeter').value):null,labor_cost:Number($('orderLaborCost').value||0),other_cost:Number($('orderOtherCost').value||0),created_by:state.user.id};
       if(!payload.equipment_id) throw new Error('اختر المعدة.');
@@ -85,7 +91,7 @@
   }
   function nextOrderNo(){return 'MNT-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+String(state.orders.length+1).padStart(3,'0');}
   async function createPlan(e){
-    e.preventDefault(); const btn=$('planSave');btn.disabled=true;
+    e.preventDefault(); assertWritable(); const btn=$('planSave');btn.disabled=true;
     try{
       const payload={plan_name:$('planName').value.trim(),equipment_id:$('planEquipment').value,interval_days:$('planDays').value?Number($('planDays').value):null,interval_hours:$('planHours').value?Number($('planHours').value):null,last_service_date:$('planLastDate').value||null,next_service_date:$('planNextDate').value||null,last_service_meter:$('planLastMeter').value?Number($('planLastMeter').value):null,next_service_meter:$('planNextMeter').value?Number($('planNextMeter').value):null,notes:$('planNotes').value.trim()||null,created_by:state.user.id};
       if(!payload.equipment_id) throw new Error('اختر المعدة.');
@@ -95,7 +101,7 @@
     }catch(e2){notify('planMsg',e2.message,true)}finally{btn.disabled=false}
   }
   async function createPart(e){
-    e.preventDefault();const btn=$('partSave');btn.disabled=true;
+    e.preventDefault(); assertWritable();const btn=$('partSave');btn.disabled=true;
     try{
       const payload={part_code:$('partCode').value.trim(),part_name:$('partName').value.trim(),category:$('partCategory').value.trim()||null,unit:$('partUnit').value.trim()||'قطعة',minimum_stock:Number($('partMinimum').value||0),unit_cost:Number($('partCost').value||0),notes:$('partNotes').value.trim()||null,created_by:state.user.id};
       const {error}=await sb.from('equipment_parts').insert(payload);if(error)throw error;
@@ -103,7 +109,7 @@
     }catch(e2){notify('partMsg',e2.message,true)}finally{btn.disabled=false}
   }
   async function createMovement(e){
-    e.preventDefault();const btn=$('movementSave');btn.disabled=true;
+    e.preventDefault(); assertWritable();const btn=$('movementSave');btn.disabled=true;
     try{
       const {error}=await sb.rpc('record_maintenance_part_transaction',{p_part_id:$('partSelect').value,p_work_order_id:$('movementOrder').value||null,p_transaction_type:$('movementType').value,p_quantity:Number($('movementQty').value),p_unit_cost:Number($('movementCost').value||0),p_reference_no:$('movementRef').value.trim()||null,p_notes:$('movementNotes').value.trim()||null});
       if(error)throw error;
@@ -111,6 +117,7 @@
     }catch(e2){notify('movementMsg',e2.message,true)}finally{btn.disabled=false}
   }
   async function updateStatus(id,status){
+    if (PREVIEW_READ_ONLY) { notify('pageMsg','وضع المعاينة للعرض فقط؛ تغيير الحالات متاح في بيئة الاختبار أو الإنتاج المصرح بها.',true); await refresh(); return; }
     const order=state.orders.find(x=>x.id===id);if(!order)return;
     if(status==='completed'&&!confirm('تأكيد إغلاق أمر الصيانة كمكتمل؟')){await refresh();return}
     if(status==='cancelled'&&!confirm('تأكيد إلغاء أمر الصيانة؟')){await refresh();return}
