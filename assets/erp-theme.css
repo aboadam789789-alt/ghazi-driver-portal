@@ -1,0 +1,61 @@
+/* EL-GHAZY ERP — Modern Enterprise UI
+   Shared visual layer. Keeps existing application logic and Supabase integration unchanged. */
+:root{
+  color-scheme:light;
+  --erp-bg:#f4f6f8;--erp-surface:#ffffff;--erp-surface-2:#f8f9fb;
+  --erp-line:#e4e8ee;--erp-text:#25313d;--erp-muted:#718096;
+  --erp-primary:#263442;--erp-primary-2:#34485a;--erp-gold:#c5a04a;
+  --erp-gold-soft:#f5eedc;--erp-green:#23845d;--erp-red:#c45151;
+  --erp-blue:#477eae;--erp-shadow:0 8px 26px rgba(29,43,57,.06);
+}
+*{box-sizing:border-box}
+html{background:var(--erp-bg)}
+body{background:var(--erp-bg)!important;color:var(--erp-text)!important;font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif!important}
+.wrap{max-width:1440px!important;padding:26px!important}
+.brand{padding:14px 18px;background:var(--erp-surface);border:1px solid var(--erp-line);border-radius:18px;box-shadow:var(--erp-shadow);margin:0 0 22px!important}
+.brand h1{color:var(--erp-text)!important;letter-spacing:-.3px}
+.brand small,.muted,small{color:var(--erp-muted)!important}
+.company-logo,.logo{background:transparent}
+.panel{background:var(--erp-surface)!important;border:1px solid var(--erp-line)!important;border-radius:16px!important;box-shadow:var(--erp-shadow)!important;padding:20px!important}
+h1,h2,h3{color:var(--erp-text)}
+h2{font-weight:700;letter-spacing:-.2px}
+label{color:#536171!important;font-weight:600}
+input,select,textarea{background:#fff!important;color:var(--erp-text)!important;border:1px solid #dce2e9!important;border-radius:10px!important;min-height:44px;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--erp-gold)!important;box-shadow:0 0 0 3px rgba(197,160,74,.15)}
+button{background:var(--erp-primary)!important;color:#fff!important;border-radius:10px!important;padding:11px 16px!important;font-weight:700;transition:transform .15s,box-shadow .15s,background .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(38,52,66,.13)}
+button.secondary,.secondary{background:#edf1f5!important;color:#344455!important;border:1px solid #e0e6ed!important}
+button.approve,.approve{background:#e6f4ed!important;color:#176b49!important}
+button.reject,.reject,.danger{background:#fbeaea!important;color:#a63e3e!important}
+.stat{background:linear-gradient(145deg,#fff,#fafbfd)!important;border:1px solid var(--erp-line)!important;border-radius:14px!important;box-shadow:var(--erp-shadow)}
+.stat strong{color:var(--erp-primary)!important;font-size:28px!important}
+th{background:#f7f8fa;color:#596879!important;font-weight:700}
+td,th{border-bottom:1px solid var(--erp-line)!important}
+table{border-collapse:separate!important;border-spacing:0}
+tbody tr:hover{background:#fafbfd}
+.pill{background:#edf1f5!important;color:#536171!important}
+.pending{background:#fff3d9!important;color:#936a16!important}
+.approved{background:#e4f4eb!important;color:#1d754f!important}
+.rejected{background:#fbe8e8!important;color:#a63e3e!important}
+.msg{background:#f0f4f8!important;color:#445365!important;border:1px solid #e1e7ed}
+.empty{color:var(--erp-muted)!important}
+.equipment-tile,.equipment-card{background:#fff!important;border:1px solid var(--erp-line)!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(29,43,57,.04)}
+.equipment-tile b{color:var(--erp-text)!important}
+.equipment-art,.equipment-visual{background:linear-gradient(145deg,#f6edda,#e9d8ac)!important}
+.voice-btn{background:#edf1f5!important;color:#344455!important}
+.erp-nav{position:fixed;z-index:50;top:0;right:0;bottom:0;width:224px;padding:26px 16px;background:#202d39;display:flex;flex-direction:column;gap:8px;box-shadow:-8px 0 24px rgba(25,38,50,.08)}
+.erp-nav:before{content:"EL-GHAZY";display:block;color:#f4e7c4;font-size:18px;font-weight:800;letter-spacing:1.2px;padding:8px 12px 24px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.erp-nav a{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:10px;color:#d8e0e8!important;text-decoration:none;font-weight:600;font-size:14px;transition:background .15s,color .15s}
+.erp-nav a:hover,.erp-nav a[aria-current="page"]{background:rgba(197,160,74,.17);color:#f3d995!important}
+body:has(.erp-nav){padding-right:224px}
+body:has(.erp-nav) .wrap{max-width:1500px}
+@media(max-width:800px){
+ .erp-nav{position:sticky;top:0;right:auto;bottom:auto;width:100%;padding:8px 12px;flex-direction:row;overflow-x:auto;gap:6px;box-shadow:0 5px 18px rgba(25,38,50,.1)}
+ .erp-nav:before{display:none}
+ .erp-nav a{white-space:nowrap;padding:10px 12px;font-size:12px}
+ body:has(.erp-nav){padding-right:0}
+ .wrap{padding:14px!important}
+ .brand{border-radius:14px;padding:12px!important}
+ .panel{padding:15px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
