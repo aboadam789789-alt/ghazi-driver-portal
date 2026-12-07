@@ -7,7 +7,7 @@
   const roleAllowed = ['owner', 'system_admin', 'equipment_manager'];
   const PREVIEW_READ_ONLY = location.hostname.endsWith('.vercel.app') && !['ghazi-driver-portal.vercel.app','ghazi-driver-portal-aboadam789789-7874.vercel.app','ghazi-driver-portal-git-main-aboadam789789-7874.vercel.app'].includes(location.hostname);
   function assertWritable() { if (PREVIEW_READ_ONLY) throw new Error('وضع المعاينة للعرض فقط؛ لا يمكن تعديل بيانات قاعدة النظام من رابط Preview.'); }
-  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [], stockRows: [], expenses: [] };
+  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [], stockRows: [], expenses: [], operations: [] };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:2}) + ' ج.م';
   const qty = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:3});
@@ -37,7 +37,7 @@
   async function refresh() {
     $('refreshBtn').disabled=true;
     try {
-      const [eq,pr,wo,pl,parts,mov,stockRows,expenses] = await Promise.all([
+      const [eq,pr,wo,pl,parts,mov,stockRows,expenses,operations] = await Promise.all([
         sb.from('equipment').select('id,name,equipment_code,status,is_active').eq('is_active',true).order('equipment_code'),
         sb.from('projects').select('id,name').eq('is_active',true).order('name'),
         sb.from('maintenance_work_orders').select('*').order('reported_at',{ascending:false}).limit(500),
@@ -45,10 +45,11 @@
         sb.from('equipment_parts').select('*').eq('is_active',true).order('part_name'),
         sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000),
         sb.from('equipment_part_stock').select('part_id,quantity_on_hand'),
-        sb.from('equipment_expenses').select('id,amount').eq('expense_type','maintenance').limit(5000)
+        sb.from('equipment_expenses').select('id,equipment_id,project_id,expense_date,expense_type,amount,notes,receipt_reference').order('expense_date',{ascending:false}).limit(5000),
+        sb.from('operation_logs').select('id,equipment_id,project_id,operation_date,operating_hours,notes,status,meter_reading_start,meter_reading_end').order('operation_date',{ascending:false}).limit(5000)
       ]);
-      for (const r of [eq,pr,wo,pl,parts,mov,stockRows,expenses]) if(r.error) throw r.error;
-      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[],stockRows:stockRows.data||[],expenses:expenses.data||[]});
+      for (const r of [eq,pr,wo,pl,parts,mov,stockRows,expenses,operations]) if(r.error) throw r.error;
+      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[],stockRows:stockRows.data||[],expenses:expenses.data||[],operations:operations.data||[]});
       render();
     } catch(e) { notify('pageMsg','تعذر تحميل بيانات الصيانة: '+e.message,true); }
     finally { $('refreshBtn').disabled=false; }
@@ -79,6 +80,28 @@
     $('overviewPartsRows').innerHTML=state.parts.slice(0,8).map(x=>'<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.part_name)+'</td><td>'+qty(stock[x.id]||0)+'</td><td>'+qty(x.minimum_stock)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا توجد أصناف مسجلة.</td></tr>';
     $('partsSummary').textContent=state.parts.length+' صنف · '+state.movements.length+' حركة مخزون';
     $('ordersSummary').textContent=state.orders.length+' أمر صيانة';
+    $('historyEquipment').innerHTML=options(state.equipment,'id',x=>x.equipment_code+' — '+x.name,'اختر المعدة');
+    renderEquipmentHistory();
+  }
+  function renderEquipmentHistory(){
+    const equipmentId=$('historyEquipment').value;
+    if(!equipmentId){$('historyHours').textContent='—';$('historyCosts').textContent='—';$('historyOrders').textContent='—';$('historyOpen').textContent='—';$('historyRows').innerHTML='<tr><td colspan="7" class="empty">اختر معدة لعرض سجلها.</td></tr>';return;}
+    const projectMap=Object.fromEntries(state.projects.map(x=>[x.id,x.name]));
+    const operations=state.operations.filter(x=>x.equipment_id===equipmentId);
+    const orders=state.orders.filter(x=>x.equipment_id===equipmentId);
+    const expenses=state.expenses.filter(x=>x.equipment_id===equipmentId);
+    const approvedHours=operations.filter(x=>x.status==='approved').reduce((sum,x)=>sum+Number(x.operating_hours||0),0);
+    const totalCosts=expenses.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    $('historyHours').textContent=qty(approvedHours)+' ساعة';
+    $('historyCosts').textContent=money(totalCosts);
+    $('historyOrders').textContent=orders.length;
+    $('historyOpen').textContent=orders.filter(x=>['draft','open','in_progress','waiting_parts'].includes(x.status)).length;
+    const events=[
+      ...operations.map(x=>({date:x.operation_date,type:'تشغيل',ref:x.id.slice(0,8),project:projectMap[x.project_id]||'—',details:(x.notes||'تسجيل تشغيل')+' · '+(x.status==='approved'?'معتمد':x.status==='rejected'?'مرفوض':'قيد المراجعة'),reading:(x.meter_reading_start??'—')+' ← '+(x.meter_reading_end??'—'),value:qty(x.operating_hours)+' ساعة',sort:x.operation_date})),
+      ...orders.map(x=>({date:x.reported_at,type:'أمر صيانة',ref:x.work_order_no,project:projectMap[x.project_id]||'—',details:x.title+' · '+(statusLabel[x.status]||x.status),reading:x.meter_reading??'—',value:'—',sort:x.reported_at})),
+      ...expenses.map(x=>({date:x.expense_date,type:x.expense_type==='maintenance'?'مصروف صيانة':'مصروف تشغيل',ref:x.receipt_reference||x.id.slice(0,8),project:projectMap[x.project_id]||'—',details:x.notes||'مصروف مسجل',reading:'—',value:money(x.amount),sort:x.expense_date}))
+    ].sort((a,b)=>new Date(b.sort||0)-new Date(a.sort||0));
+    $('historyRows').innerHTML=events.map(x=>'<tr><td>'+esc(date(x.date))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.project)+'</td><td>'+esc(x.details)+'</td><td>'+esc(x.reading)+'</td><td>'+esc(x.value)+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">لا توجد سجلات لهذه المعدة.</td></tr>';
   }
   async function createOrder(e) {
     e.preventDefault(); const btn=$('orderSave'); btn.disabled=true;
@@ -149,6 +172,7 @@
   $('partForm').addEventListener('submit',createPart);
   $('movementForm').addEventListener('submit',createMovement);
   $('ordersRows').addEventListener('change',e=>{const s=e.target.closest('select[data-status]');if(s)updateStatus(s.dataset.status,s.value)});
+  $('historyEquipment').addEventListener('change',renderEquipmentHistory);
   document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   $('orderNo').value=nextOrderNo();
   requireSession().catch(e=>{notify('loginMsg',e.message||'تعذر التحقق من الصلاحيات',true);sb.auth.signOut()});
