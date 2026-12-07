@@ -39,7 +39,7 @@ button{border:0;border-radius:7px;padding:10px 15px;background:var(--m-gold);col
 <div class="kpi"><small>معدات متوقفة / تحت الصيانة</small><strong id="kpiStopped">—</strong></div>
 </div>
 <div class="tabs" role="tablist" aria-label="وحدات الصيانة">
-<button class="active" type="button" data-tab="overview">نظرة عامة</button><button type="button" data-tab="orders">أوامر الصيانة</button><button type="button" data-tab="plans">الصيانة الوقائية</button><button type="button" data-tab="parts">قطع الغيار والمخزون</button>
+<button class="active" type="button" data-tab="overview">نظرة عامة</button><button type="button" data-tab="orders">أوامر الصيانة</button><button type="button" data-tab="plans">الصيانة الوقائية</button><button type="button" data-tab="parts">قطع الغيار والمخزون</button><button type="button" data-tab="history">سجل المعدة</button>
 </div>
 <section data-panel="overview">
 <div class="panel"><div class="subhead"><h3>آخر أوامر الصيانة</h3><span id="ordersSummary" class="hint"></span></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>المعدة</th><th>الوصف</th><th>الحالة</th><th>التكلفة المباشرة</th></tr></thead><tbody id="overviewRows"><tr><td colspan="5" class="empty">تحميل...</td></tr></tbody></table></div></div>
@@ -95,6 +95,11 @@ button{border:0;border-radius:7px;padding:10px 15px;background:var(--m-gold);col
 </div><div class="row-actions"><button id="movementSave" type="submit">تسجيل الحركة</button></div><div id="movementMsg" class="msg hidden"></div></form><p class="hint">النظام يمنع صرف كمية أكبر من الرصيد المتاح. لا يمكن تعديل أو حذف الحركات بعد تسجيلها؛ التصحيح يتم بحركة عكسية موثقة.</p><p class="hint">عند إغلاق أمر الصيانة كمكتمل، يسجل النظام مصروف الصيانة مرة واحدة في حسابات المعدات، ويجمع المصنعية والتكاليف الأخرى وقطع الغيار المصروفة المرتبطة بالأمر.</p></div>
 <div class="panel"><div class="subhead"><h3>أرصدة قطع الغيار</h3><span class="hint">الرصيد محسوب آليًا من سجل الحركات.</span></div><div class="table-wrap"><table><thead><tr><th>الكود</th><th>الصنف</th><th>التصنيف</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>تكلفة الوحدة</th><th>التنبيه</th></tr></thead><tbody id="partsRows"></tbody></table></div></div>
 <div class="panel"><h3>سجل حركات المخزون</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الحركة</th><th>الكمية</th><th>تكلفة الوحدة</th><th>المرجع</th></tr></thead><tbody id="movementsRows"></tbody></table></div></div>
+</section>
+<section data-panel="history" hidden>
+<div class="panel"><div class="subhead"><div><h3>السجل التشغيلي والمالي للمعدة</h3><p class="hint">يجمع ساعات التشغيل وأوامر الصيانة والمصروفات في خط زمني واحد.</p></div><div class="field"><label for="historyEquipment">اختر المعدة</label><select id="historyEquipment"></select></div></div>
+<div class="kpi-grid"><div class="kpi"><span>ساعات التشغيل المعتمدة</span><strong id="historyHours">—</strong></div><div class="kpi"><span>إجمالي المصروفات</span><strong id="historyCosts">—</strong></div><div class="kpi"><span>أوامر الصيانة</span><strong id="historyOrders">—</strong></div><div class="kpi"><span>أوامر مفتوحة</span><strong id="historyOpen">—</strong></div></div>
+<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>المشروع</th><th>التفاصيل</th><th>ساعات / قراءة</th><th>القيمة</th></tr></thead><tbody id="historyRows"><tr><td colspan="7" class="empty">اختر معدة لعرض سجلها.</td></tr></tbody></table></div></div>
 </section>
 </section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/maintenance.js"></script>
