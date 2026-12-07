@@ -75,7 +75,7 @@
   async function createOrder(e) {
     e.preventDefault(); const btn=$('orderSave'); btn.disabled=true;
     try {
-      const payload={work_order_no:$('orderNo').value.trim(),equipment_id:$('equipmentSelect').value,project_id:$('orderProject').value||null,title:$('orderTitle').value.trim(),description:$('orderDescription').value.trim()||null,maintenance_type:$('orderType').value,priority:$('orderPriority').value,status:'open',meter_reading:$('orderMeter').value?Number($('orderMeter').value):null,created_by:state.user.id};
+      const payload={work_order_no:$('orderNo').value.trim(),equipment_id:$('equipmentSelect').value,project_id:$('orderProject').value||null,title:$('orderTitle').value.trim(),description:$('orderDescription').value.trim()||null,maintenance_type:$('orderType').value,priority:$('orderPriority').value,status:'open',meter_reading:$('orderMeter').value?Number($('orderMeter').value):null,labor_cost:Number($('orderLaborCost').value||0),other_cost:Number($('orderOtherCost').value||0),created_by:state.user.id};
       if(!payload.equipment_id) throw new Error('اختر المعدة.');
       const {error}=await sb.from('maintenance_work_orders').insert(payload); if(error) throw error;
       notify('orderMsg','تم إنشاء أمر الصيانة بنجاح.'); $('orderForm').reset(); $('orderNo').value=nextOrderNo(); await refresh();
