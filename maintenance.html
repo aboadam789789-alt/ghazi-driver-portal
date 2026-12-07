@@ -58,7 +58,7 @@ button{border:0;border-radius:7px;padding:10px 15px;background:var(--m-gold);col
 <div class="field"><label for="orderOtherCost">تكاليف أخرى (ج.م)</label><input id="orderOtherCost" type="number" min="0" step="0.01" value="0"></div>
 <div class="field span-all"><label for="orderDescription">وصف المشكلة / الأعمال المطلوبة</label><textarea id="orderDescription" maxlength="3000"></textarea></div>
 </div><div class="row-actions"><button id="orderSave" type="submit">إنشاء أمر الصيانة</button></div><div id="orderMsg" class="msg hidden"></div></form></div>
-<div class="panel"><div class="subhead"><h3>سجل أوامر الصيانة</h3><span class="hint">تغيير الحالة يتم وفق صلاحية الحساب.</span></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>المعدة</th><th>العنوان</th><th>النوع</th><th>الحالة</th><th>تاريخ البلاغ</th><th>المصنعية + أخرى</th><th>تحديث الحالة</th></tr></thead><tbody id="ordersRows"><tr><td colspan="8" class="empty">تحميل...</td></tr></tbody></table></div></div>
+<div class="panel"><div class="subhead"><h3>سجل أوامر الصيانة</h3><span class="hint">تغيير الحالة يتم وفق صلاحية الحساب.</span></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>المعدة</th><th>العنوان</th><th>النوع</th><th>الحالة</th><th>تاريخ البلاغ</th><th>التكلفة الفعلية / التقديرية</th><th>تحديث الحالة</th></tr></thead><tbody id="ordersRows"><tr><td colspan="8" class="empty">تحميل...</td></tr></tbody></table></div></div>
 </section>
 <section data-panel="plans" hidden>
 <div class="panel"><h3>إضافة خطة صيانة وقائية</h3><form id="planForm"><div class="grid">
@@ -92,7 +92,7 @@ button{border:0;border-radius:7px;padding:10px 15px;background:var(--m-gold);col
 <div class="field"><label for="movementCost">تكلفة الوحدة</label><input id="movementCost" type="number" min="0" step="0.01" value="0"></div>
 <div class="field"><label for="movementRef">رقم المرجع</label><input id="movementRef" maxlength="100"></div>
 <div class="field span-all"><label for="movementNotes">ملاحظات الحركة</label><input id="movementNotes" maxlength="500"></div>
-</div><div class="row-actions"><button id="movementSave" type="submit">تسجيل الحركة</button></div><div id="movementMsg" class="msg hidden"></div></form><p class="hint">النظام يمنع صرف كمية أكبر من الرصيد المتاح. لا يمكن تعديل أو حذف الحركات بعد تسجيلها؛ التصحيح يتم بحركة عكسية موثقة.</p></div>
+</div><div class="row-actions"><button id="movementSave" type="submit">تسجيل الحركة</button></div><div id="movementMsg" class="msg hidden"></div></form><p class="hint">النظام يمنع صرف كمية أكبر من الرصيد المتاح. لا يمكن تعديل أو حذف الحركات بعد تسجيلها؛ التصحيح يتم بحركة عكسية موثقة.</p><p class="hint">عند إغلاق أمر الصيانة كمكتمل، يسجل النظام مصروف الصيانة مرة واحدة في حسابات المعدات، ويجمع المصنعية والتكاليف الأخرى وقطع الغيار المصروفة المرتبطة بالأمر.</p></div>
 <div class="panel"><div class="subhead"><h3>أرصدة قطع الغيار</h3><span class="hint">الرصيد محسوب آليًا من سجل الحركات.</span></div><div class="table-wrap"><table><thead><tr><th>الكود</th><th>الصنف</th><th>التصنيف</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>تكلفة الوحدة</th><th>التنبيه</th></tr></thead><tbody id="partsRows"></tbody></table></div></div>
 <div class="panel"><h3>سجل حركات المخزون</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الحركة</th><th>الكمية</th><th>تكلفة الوحدة</th><th>المرجع</th></tr></thead><tbody id="movementsRows"></tbody></table></div></div>
 </section>
