@@ -5,7 +5,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
   const roleAllowed = ['owner', 'system_admin', 'equipment_manager'];
-  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [] };
+  const state = { user: null, profile: null, equipment: [], projects: [], orders: [], plans: [], parts: [], movements: [], stockRows: [] };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:2}) + ' ج.م';
   const qty = value => Number(value || 0).toLocaleString('ar-EG', {maximumFractionDigits:3});
@@ -31,16 +31,16 @@
   async function refresh() {
     $('refreshBtn').disabled=true;
     try {
-      const [eq,pr,wo,pl,parts,mov] = await Promise.all([
+      const [eq,pr,wo,pl,parts,mov,stockRows] = await Promise.all([
         sb.from('equipment').select('id,name,equipment_code,status,is_active').eq('is_active',true).order('equipment_code'),
         sb.from('projects').select('id,name').eq('is_active',true).order('name'),
         sb.from('maintenance_work_orders').select('*').order('reported_at',{ascending:false}).limit(500),
         sb.from('maintenance_plans').select('*').order('next_service_date'),
         sb.from('equipment_parts').select('*').eq('is_active',true).order('part_name'),
-        sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000)
+        sb.from('maintenance_part_transactions').select('*').order('transaction_date',{ascending:false}).limit(2000),\n        sb.from('equipment_part_stock').select('part_id,quantity_on_hand')
       ]);
-      for (const r of [eq,pr,wo,pl,parts,mov]) if(r.error) throw r.error;
-      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[]});
+      for (const r of [eq,pr,wo,pl,parts,mov,stockRows]) if(r.error) throw r.error;
+      Object.assign(state,{equipment:eq.data||[],projects:pr.data||[],orders:wo.data||[],plans:pl.data||[],parts:parts.data||[],movements:mov.data||[],stockRows:stockRows.data||[]});
       render();
     } catch(e) { notify('pageMsg','تعذر تحميل بيانات الصيانة: '+e.message,true); }
     finally { $('refreshBtn').disabled=false; }
