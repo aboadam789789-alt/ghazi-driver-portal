@@ -51,7 +51,8 @@
   function render() {
     const eqMap=Object.fromEntries(state.equipment.map(x=>[x.id,x]));
     const projectMap=Object.fromEntries(state.projects.map(x=>[x.id,x.name]));
-    const stock=stockByPart();\n    const expenseMap=Object.fromEntries(state.expenses.map(x=>[x.id,Number(x.amount||0)]));
+    const stock=stockByPart();
+    const expenseMap=Object.fromEntries(state.expenses.map(x=>[x.id,Number(x.amount||0)]));
     const open=state.orders.filter(x=>['open','in_progress','waiting_parts','draft'].includes(x.status));
     const due=state.plans.filter(x=>x.is_active && x.next_service_date && x.next_service_date <= new Date(Date.now()+30*86400000).toISOString().slice(0,10));
     const stopped=state.equipment.filter(x=>x.status==='maintenance'||x.status==='stopped');
