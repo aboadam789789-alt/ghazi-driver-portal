@@ -59,3 +59,33 @@ tbody tr:hover{background:#ffffff08}
 @media(max-width:900px){.wrap{margin:0!important;padding:12px!important}.erp-nav{position:sticky!important;inset:auto!important;width:100%!important;height:auto!important;flex-direction:row!important;gap:3px!important;overflow-x:auto;overflow-y:hidden;padding:8px!important;margin:0 0 10px!important;border-radius:9px!important}.erp-nav:before{display:none}.erp-nav a{white-space:nowrap;min-height:38px}.erp-nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--gold)}}
 @media(max-width:680px){.wrap{padding:9px!important}.brand{padding:11px 12px}.company-logo{width:42px;height:42px}.brand h1{font-size:15px!important}.equipment-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.equipment-photo{height:118px}.equipment-meta{align-items:flex-start;flex-direction:column;gap:4px;padding:10px}.activity-legend{gap:10px}.panel{padding:13px!important}}
 @media(max-width:420px){.equipment-overview{grid-template-columns:1fr!important}.equipment-tile{display:grid!important;grid-template-columns:42% 1fr!important;align-items:center!important}.equipment-photo{height:108px}.equipment-meta{padding:11px}.stats,.grid{grid-template-columns:repeat(2,1fr)!important}}
+
+/* Dashboard palette and construction imagery from the supplied reference. */
+:root{--bg:#07182d;--panel:#0d2340;--line:#294666;--gold:#f2b521;--silver:#b9c7d7;--txt:#f3f7fb;--muted:#aab8c8;--green:#18b978;--red:#f07878;--blue:#54a9ed}
+html,body{background:radial-gradient(ellipse at 75% -10%,#15385b 0,#091d35 46%,#061426 100%)!important;color:#f3f7fb!important}
+.brand{background:linear-gradient(105deg,#07182df2,#0c2b4df2 68%,#123658f2)!important;border-color:#355474!important}
+.brand h1{color:#fff!important}.brand small{color:#afbed0!important}
+.erp-nav{background:linear-gradient(180deg,#081a30,#061326)!important;border-left:1px solid #294666!important}
+.erp-nav:before{color:#f2b521!important}
+.erp-nav a{color:#d7e1ec!important}
+.erp-nav a:hover{background:#123356!important;color:#fff!important}
+.erp-nav a[aria-current=page]{background:linear-gradient(100deg,#17a96d,#087a50)!important;color:#fff!important;box-shadow:inset -3px 0 0 #f2b521!important}
+.panel{background:linear-gradient(145deg,#102b4a,#0b203a)!important;border-color:#294666!important;box-shadow:0 12px 30px #020b186b!important}
+.stat{background:linear-gradient(145deg,#103657,#0b2440)!important;border-color:#315574!important}
+.stat:after{background:linear-gradient(90deg,transparent,#f2b521,transparent)}
+.stat:nth-child(2):after,.stat:nth-child(3):after{background:linear-gradient(90deg,transparent,#18b978,transparent)}
+.stat strong{color:#f2b521!important}
+.activity-track{background:#1a3857}.bar-pending{background:#f2b521}.bar-approved{background:#18b978}.bar-rejected{background:#e76c72}
+.legend-approved{background:#18b978}.legend-pending{background:#f2b521}
+#dashboard>.dashboard-hero{position:relative;min-height:190px;display:flex;align-items:end;overflow:hidden;padding:26px 30px;margin:0 0 16px;border:1px solid #355474;border-radius:16px;background:linear-gradient(90deg,#06172ddf 0%,#071a30b8 48%,#071a3030 100%),url("https://images.pexels.com/photos/28753112/pexels-photo-28753112/free-photo-of-heavy-duty-wheel-loader-at-construction-site.jpeg?auto=compress&cs=tinysrgb&w=1600") center 48%/cover;box-shadow:0 16px 38px #020b187a}
+.dashboard-hero h2{font-size:clamp(24px,3vw,36px)!important;margin:0 0 8px!important;color:#fff!important}
+.dashboard-hero p{margin:0;color:#d4e0ec!important;font-size:14px}
+.dashboard-hero .hero-kicker{color:#f2b521!important;font-weight:800;letter-spacing:.08em;font-size:12px;margin-bottom:8px}
+#dashboard>.panel:first-of-type{border-top:2px solid #18b978}
+#dashboard>.panel:first-of-type .row a{background:#12375b!important;border-color:#315574!important;color:#f2c34d!important}
+.equipment-tile{border-color:#294666!important;background:#0a1e36!important}
+.equipment-meta b{color:#f4f8fc!important}
+.equipment-status.status-working,.equipment-status.status-available{color:#b9f4d6;background:#07543bcc}
+th{color:#f4c64e!important;background:#143254!important}
+.table-wrap{border-color:#294666!important}
+@media(max-width:760px){#dashboard>.dashboard-hero{min-height:150px;padding:18px;background-position:58% center}}
