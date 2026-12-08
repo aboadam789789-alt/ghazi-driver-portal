@@ -84,6 +84,25 @@
     $('historyEquipment').innerHTML=options(state.equipment,'id',x=>x.equipment_code+' — '+x.name,'اختر المعدة');
     $('historyEquipment').value=state.equipment.some(x=>x.id===selectedEquipment)?selectedEquipment:(state.equipment[0]?.id||'');
     renderEquipmentHistory();
+    renderEfficiencyReport();
+  }
+  function renderEfficiencyReport(){
+    const equipmentMap=Object.fromEntries(state.equipment.map(x=>[x.id,x]));
+    const projectMap=Object.fromEntries(state.projects.map(x=>[x.id,x.name]));
+    const groups=new Map();
+    const getGroup=(equipmentId,projectId)=>{
+      const key=equipmentId+'|'+(projectId||'');
+      if(!groups.has(key))groups.set(key,{equipmentId,projectId,equipment:equipmentMap[equipmentId]?.equipment_code+' — '+(equipmentMap[equipmentId]?.name||'معدة غير نشطة'),project:projectMap[projectId]||'بدون مشروع',hours:0,costs:0,downtime:0,operations:0,expenses:0,orders:0,missingDowntime:0});
+      return groups.get(key);
+    };
+    state.operations.filter(x=>x.status==='approved').forEach(x=>{const g=getGroup(x.equipment_id,x.project_id);g.hours+=Number(x.operating_hours||0);g.operations++});
+    state.expenses.forEach(x=>{const g=getGroup(x.equipment_id,x.project_id);g.costs+=Number(x.amount||0);g.expenses++});
+    state.orders.forEach(x=>{const g=getGroup(x.equipment_id,x.project_id);g.orders++;if(x.status==='completed'){if(x.downtime_hours===null||x.downtime_hours===undefined)g.missingDowntime++;else g.downtime+=Number(x.downtime_hours||0)}});
+    const rows=[...groups.values()].sort((a,b)=>{
+      const ar=a.hours>0?a.costs/a.hours:-1,br=b.hours>0?b.costs/b.hours:-1;
+      return br-ar||b.costs-a.costs||a.equipment.localeCompare(b.equipment,'ar');
+    });
+    $('efficiencyRows').innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.equipment)+'</td><td>'+esc(x.project)+'</td><td>'+qty(x.hours)+'</td><td>'+x.operations+'</td><td>'+money(x.costs)+'</td><td>'+(x.hours>0?money(x.costs/x.hours):'—')+'</td><td>'+qty(x.downtime)+' ساعة'+(x.missingDowntime?' · '+x.missingDowntime+' مكتمل بلا مدة مسجلة':'')+'</td><td>'+x.orders+'</td></tr>').join(''):'<tr><td colspan="8" class="empty">لا توجد بيانات تشغيل أو مصروفات للمقارنة.</td></tr>';
   }
   function renderEquipmentHistory(){
     const equipmentId=$('historyEquipment').value;
@@ -94,13 +113,16 @@
     const expenses=state.expenses.filter(x=>x.equipment_id===equipmentId);
     const approvedHours=operations.filter(x=>x.status==='approved').reduce((sum,x)=>sum+Number(x.operating_hours||0),0);
     const totalCosts=expenses.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const actualDowntime=orders.reduce((sum,x)=>sum+(Number.isFinite(Number(x.downtime_hours))&&x.downtime_hours!==null?Number(x.downtime_hours):0),0);
     $('historyHours').textContent=qty(approvedHours)+' ساعة';
     $('historyCosts').textContent=money(totalCosts);
+    $('historyCostPerHour').textContent=approvedHours>0?money(totalCosts/approvedHours):'—';
+    $('historyDowntime').textContent=qty(actualDowntime)+' ساعة';
     $('historyOrders').textContent=orders.length;
     $('historyOpen').textContent=orders.filter(x=>['draft','open','in_progress','waiting_parts'].includes(x.status)).length;
     const events=[
       ...operations.map(x=>({date:x.operation_date,type:'تشغيل',ref:x.id.slice(0,8),project:projectMap[x.project_id]||'—',details:(x.notes||'تسجيل تشغيل')+' · '+(x.status==='approved'?'معتمد':x.status==='rejected'?'مرفوض':'قيد المراجعة'),reading:(x.meter_reading_start??'—')+' ← '+(x.meter_reading_end??'—'),value:qty(x.operating_hours)+' ساعة',sort:x.operation_date})),
-      ...orders.map(x=>({date:x.reported_at,type:'أمر صيانة',ref:x.work_order_no,project:projectMap[x.project_id]||'—',details:x.title+' · '+(statusLabel[x.status]||x.status),reading:x.meter_reading??'—',value:'—',sort:x.reported_at})),
+      ...orders.map(x=>({date:x.reported_at,type:'أمر صيانة',ref:x.work_order_no,project:projectMap[x.project_id]||'—',details:x.title+' · '+(statusLabel[x.status]||x.status),reading:x.meter_reading??'—',value:x.downtime_hours===null||x.downtime_hours===undefined?'توقف غير مسجل':qty(x.downtime_hours)+' ساعة توقف',sort:x.reported_at})),
       ...expenses.map(x=>({date:x.expense_date,type:x.expense_type==='maintenance'?'مصروف صيانة':'مصروف تشغيل',ref:x.receipt_reference||x.id.slice(0,8),project:projectMap[x.project_id]||'—',details:x.notes||'مصروف مسجل',reading:'—',value:money(x.amount),sort:x.expense_date}))
     ].sort((a,b)=>new Date(b.sort||0)-new Date(a.sort||0));
     $('historyRows').innerHTML=events.map(x=>'<tr><td>'+esc(date(x.date))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.project)+'</td><td>'+esc(x.details)+'</td><td>'+esc(x.reading)+'</td><td>'+esc(x.value)+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">لا توجد سجلات لهذه المعدة.</td></tr>';
@@ -152,7 +174,14 @@
     if(status==='cancelled'&&!confirm('تأكيد إلغاء أمر الصيانة؟')){await refresh();return}
     const patch={status,updated_by:state.user.id,updated_at:new Date().toISOString()};
     if(status==='in_progress'&&!order.started_at)patch.started_at=new Date().toISOString();
-    if(status==='completed'){patch.completed_at=new Date().toISOString();if(!order.started_at)patch.started_at=new Date().toISOString()}
+    if(status==='completed'){
+      const downtimeInput=window.prompt('أدخل ساعات التوقف الفعلية للمعدة قبل إغلاق الأمر (يمكن إدخال 0):');
+      if(downtimeInput===null){await refresh();return}
+      const downtimeHours=Number(downtimeInput.trim());
+      if(downtimeInput.trim()===''||!Number.isFinite(downtimeHours)||downtimeHours<0){notify('pageMsg','أدخل مدة توقف فعلية صحيحة بالساعات، أو ألغِ الإغلاق.');await refresh();return}
+      patch.downtime_hours=downtimeHours;
+      patch.completed_at=new Date().toISOString();if(!order.started_at)patch.started_at=new Date().toISOString()
+    }
     const {error}=await sb.from('maintenance_work_orders').update(patch).eq('id',id);
     if(error){notify('pageMsg','تعذر تغيير الحالة: '+error.message,true);await refresh();return}
     notify('pageMsg','تم تحديث حالة أمر الصيانة.');await refresh();
