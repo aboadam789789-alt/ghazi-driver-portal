@@ -25,6 +25,7 @@
     if(error) throw error;
     if(!profile?.is_active || !roleAllowed.includes(profile.role)) throw new Error('الحساب الحالي غير مصرح له بإدارة الصيانة.');
     state.profile=profile;
+    $('maintenanceActions').classList.remove('hidden');
     $('loginPanel').classList.add('hidden');
     $('maintenanceApp').classList.remove('hidden');
     $('userName').textContent=profile.full_name || 'مستخدم النظام';

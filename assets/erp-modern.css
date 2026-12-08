@@ -61,3 +61,8 @@ tbody tr:hover{background:#ffffff08}
 @media(max-width:620px){body:not(:has(.erp-nav)) .wrap{width:100%!important;padding:10px!important}.brand{padding:10px 12px}.company-logo,.brand .logo{width:42px;height:42px}.brand h1{font-size:15px!important}.panel{padding:13px!important}.equipment-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.equipment-art{height:116px!important;flex-basis:116px!important}.equipment-copy{padding:10px}.equipment-card strong{font-size:13px}.app-card{min-height:150px;padding:15px!important}.tabs{overflow-x:auto;flex-wrap:nowrap}.tabs button{white-space:nowrap}}
 @media(max-width:390px){.equipment-gallery{grid-template-columns:1fr!important}.equipment-art{height:145px!important;flex-basis:145px!important}}
 @media print{body{background:#fff!important;color:#111!important}body:has(.erp-nav) .wrap{margin:0!important}.erp-nav{display:none!important}.panel,.stat,.kpi{background:#fff!important;color:#111!important;box-shadow:none!important}}
+
+/* Keep the maintenance header aligned with the shared ERP workspace theme. */
+.maint-head{background:linear-gradient(145deg,#1d2026,#191c21)!important;border:1px solid #343840!important;border-radius:13px!important;box-shadow:0 10px 28px #0002!important;color:var(--ui-text)!important}
+.maint-head h2{color:var(--ui-text)!important}
+.maint-head small,.maint-head .hint{color:var(--ui-muted)!important}
