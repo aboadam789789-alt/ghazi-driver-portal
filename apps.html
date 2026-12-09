@@ -6,7 +6,17 @@
 <link rel="stylesheet" href="assets/erp-theme.css">
 <link rel="stylesheet" href="assets/erp-workspace.css">
 <style>
-.launcher-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:8px 0 22px;flex-wrap:wrap}
+.launcher-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:8px 0 16px;padding:24px 28px;min-height:185px;flex-wrap:wrap;border:1px solid #355474;border-radius:16px;overflow:hidden;background:linear-gradient(90deg,#06172d12,#07182da8 53%,#07182df2 100%),url("https://images.pexels.com/photos/28753112/pexels-photo-28753112/free-photo-of-heavy-duty-wheel-loader-at-construction-site.jpeg?auto=compress&cs=tinysrgb&w=1600") center 48%/cover;box-shadow:0 15px 35px #020b186b}
+.launcher-head h2{font-size:clamp(26px,3vw,38px)!important;color:#fff!important;margin:7px 0}
+.launcher-kicker{font-size:12px;letter-spacing:.08em;color:#f2b521;font-weight:800}
+.launcher-action{padding:11px 15px;border-radius:8px;background:#13a96b;color:#fff;text-decoration:none;font-weight:700}
+.launcher-action span{color:#f4c34e;margin-right:9px}
+.launcher-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.launcher-summary>div{display:flex;flex-direction:column;gap:6px;padding:15px 17px;border:1px solid #294666;border-radius:12px;background:linear-gradient(145deg,#103657,#0b2440);box-shadow:0 10px 24px #020b185c}
+.launcher-summary small{color:#aab8c8!important;font-size:12px}
+.launcher-summary strong{font-size:22px;color:#f2b521}
+.launcher-summary span{color:#b6c8da;font-size:11px}
+@media(max-width:1050px){.launcher-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .launcher-head h2{font-size:24px!important;margin:0 0 6px}
 .launcher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .app-card{display:flex;flex-direction:column;gap:12px;min-height:180px;padding:20px;background:#fff;border:1px solid var(--eg-line);border-radius:12px;box-shadow:var(--eg-shadow);color:var(--eg-ink);text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s}
@@ -31,14 +41,15 @@
 .app-card h3{font-size:17px;color:#fff!important}.app-card p{color:#b6c8da!important;min-height:44px}.app-open{color:#f2c34d!important}
 .app-card.planned{background:#0b203a!important}
 @media(max-width:1050px){.launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.launcher-grid{grid-template-columns:1fr}.app-card{min-height:270px}.app-image{height:168px}.app-icon{margin-top:132px}.launcher-head h2{font-size:20px!important}}
+@media(max-width:560px){.launcher-grid{grid-template-columns:1fr}.app-card{min-height:270px}.app-image{height:168px}.app-icon{margin-top:132px}.launcher-head{min-height:165px;padding:16px}.launcher-head h2{font-size:23px!important}.launcher-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.launcher-summary>div{padding:12px}.launcher-summary strong{font-size:18px}}
 </style>
 <link rel="stylesheet" href="assets/erp-modern.css">
 </head>
 <body><main class="wrap">
 <header class="brand"><img class="company-logo" src="/assets/el-ghazy-logo.webp" alt="شعار شركة الغازي للمقاولات والتوريدات"><div><h1>شركة الغازي للمقاولات والتوريدات</h1><small>EL-GHAZY ERP · مركز التطبيقات</small></div></header>
 <nav class="erp-nav" aria-label="التنقل الرئيسي"><a href="apps.html" aria-current="page">مركز التطبيقات</a><a href="admin.html">التشغيل والمعدات</a><a href="maintenance.html">الصيانة</a><a href="projects.html">المشروعات</a><a href="hr.html">الموارد البشرية</a><a href="finance.html">التقارير المالية</a><a href="index.html">بوابة السائقين</a></nav>
-<section class="launcher-head"><div><h2>مركز التطبيقات</h2><p class="muted">اختار الوحدة اللي عايز تشتغل عليها.</p></div><span class="muted">EL-GHAZY ERP</span></section>
+<section class="launcher-head"><div><div class="launcher-kicker">EL-GHAZY ERP · إدارة ذكية للمقاولات</div><h2>لوحة التحكم الرئيسية</h2><p class="muted">المشروعات والمعدات والتشغيل والتوريدات في شاشة واحدة</p></div><a class="launcher-action" href="admin.html">فتح لوحة التشغيل <span>←</span></a></section>
+<section class="launcher-summary" aria-label="ملخص النظام"><div><small>وحدات النظام</small><strong>6</strong><span>التشغيل · الموارد · الحسابات</span></div><div><small>إدارة الأسطول</small><strong>معدات</strong><span>تشغيل وصيانة ومتابعة</span></div><div><small>متابعة المشروعات</small><strong>مشروعات</strong><span>مراحل التنفيذ والتقارير</span></div><div><small>بوابة السائقين</small><strong>تشغيل</strong><span>سجلات وقراءات العدادات</span></div></section>
 <section class="launcher-grid" aria-label="وحدات النظام">
 <a class="app-card" href="admin.html"><span class="app-image"><img src="https://images.pexels.com/photos/28753112/pexels-photo-28753112/free-photo-of-heavy-duty-wheel-loader-at-construction-site.jpeg?auto=compress&cs=tinysrgb&w=900" alt="" loading="lazy"></span><span class="app-icon">⚙</span><h3>التشغيل وإدارة المعدات</h3><p>مراجعة سجلات التشغيل، متابعة الأسطول، واعتماد العمليات.</p><span class="app-open">فتح الوحدة ←</span></a>
 <a class="app-card" href="hr.html"><span class="app-image"><img src="https://images.pexels.com/photos/585419/pexels-photo-585419.jpeg?auto=compress&cs=tinysrgb&w=900" alt="" loading="lazy"></span><span class="app-icon">♙</span><h3>الموارد البشرية</h3><p>ملفات الموظفين، الأقسام، الحضور، الإجازات والرواتب.</p><span class="app-open">فتح الوحدة ←</span></a>
