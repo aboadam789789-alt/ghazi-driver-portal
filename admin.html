@@ -50,7 +50,8 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 <article class="panel dashboard-widget"><div class="widget-head"><h2>المشروعات</h2><a href="projects.html" class="app-open">عرض الكل ←</a></div><div id="dashboardProjects" class="dashboard-projects"></div></article>
 <article class="panel dashboard-widget"><div class="widget-head"><h2>تنبيهات النظام</h2></div><div id="operationAlerts"></div></article>
 </div>
-<div class="panel"><h2>أسطول المعدات</h2><div id="equipmentOverview" class="equipment-overview"><div class="empty">تحميل المعدات...</div></div></div>\n<div class="panel"><h2>سجلات التشغيل</h2>
+<div class="panel"><h2>أسطول المعدات</h2><div id="equipmentOverview" class="equipment-overview"><div class="empty">تحميل المعدات...</div></div></div>
+<div class="panel"><h2>سجلات التشغيل</h2>
 <div class="grid">
 <div><label>حالة السجل</label><select id="statusFilter"><option value="all">كل الحالات</option><option value="pending">قيد المراجعة</option><option value="approved">معتمد</option><option value="rejected">مرفوض</option></select></div>
 <div><label>من تاريخ</label><input id="fromDate" type="date"></div>
@@ -93,7 +94,42 @@ async function loadRows(){
  for(const r of [ops,drivers,equipment,projects,profiles])if(r.error)throw r.error;dashboardCounts={drivers:drivers.data.length,equipment:equipment.data.length,projects:projects.data.length};dashboardProjects=projects.data;
  const dm=Object.fromEntries(drivers.data.map(x=>[x.id,x])),em=Object.fromEntries(equipment.data.map(x=>[x.id,x])),pm=Object.fromEntries(projects.data.map(x=>[x.id,x])),prm=Object.fromEntries(profiles.data.map(x=>[x.id,x]));
  await loadEquipmentOverview();rows=ops.data.map(x=>({...x,driver:dm[x.driver_id],driverName:prm[dm[x.driver_id]?.profile_id]?.full_name||('موظف '+(dm[x.driver_id]?.employee_number||'')),equipment:em[x.equipment_id],project:pm[x.project_id]}));
- render();
+ renderDashboard();render();
+}
+function renderDashboard(){
+ const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ put('fleetCount',dashboardCounts.equipment);
+ put('driverCount',dashboardCounts.drivers);
+ put('projectCount',dashboardCounts.projects);
+ const total=rows.length;
+ const approved=rows.filter(x=>x.status==='approved').length;
+ const pending=rows.filter(x=>x.status==='pending').length;
+ const rejected=rows.filter(x=>x.status==='rejected').length;
+ put('activityTotal',total+' سجل');
+ put('approvedLegend',approved);
+ put('pendingLegend',pending);
+ put('rejectedLegend',rejected);
+ put('approvedRate',(total?Math.round(approved/total*100):0)+'%');
+ const donut=$('statusDonut');
+ if(donut){
+  const approvedEnd=total?approved/total*360:0;
+  const pendingEnd=total?(approved+pending)/total*360:0;
+  donut.style.background='conic-gradient(#18c878 0deg '+approvedEnd+'deg,#f2b521 '+approvedEnd+'deg '+pendingEnd+'deg,#e76c72 '+pendingEnd+'deg 360deg)';
+ }
+ const now=new Date(),months=[];
+ for(let i=5;i>=0;i--){
+  const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+  months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('ar-EG',{month:'short'}),hours:0});
+ }
+ const byMonth=Object.fromEntries(months.map(m=>[m.key,m]));
+ rows.forEach(row=>{const month=String(row.operation_date||'').slice(0,7);if(byMonth[month])byMonth[month].hours+=Number(row.operating_hours)||0;});
+ const maxHours=Math.max(1,...months.map(m=>m.hours));
+ $('monthlyHours').innerHTML=months.map(m=>'<div class="month-column" title="'+escapeHtml(m.label)+': '+m.hours.toFixed(1)+' ساعة"><b>'+escapeHtml(m.label)+'</b><i style="height:'+Math.max(4,m.hours/maxHours*100)+'%"></i><small>'+m.hours.toFixed(0)+'</small></div>').join('');
+ const recent=rows.slice(0,5);
+ $('recentActivity').innerHTML=recent.length?recent.map(x=>'<div class="activity-item"><b>'+escapeHtml(x.equipment?.name||'عملية تشغيل')+' · '+escapeHtml(x.project?.name||'بدون مشروع')+'</b><small>'+dateOnly(x.operation_date)+'</small><span>'+escapeHtml(labels[x.status]||x.status||'—')+'</span><small>'+escapeHtml(x.operating_hours??'—')+' ساعة</small></div>').join(''):'<div class="empty">لا توجد نشاطات ضمن السجلات المحمّلة.</div>';
+ const projects=dashboardProjects.slice(0,3);
+ $('dashboardProjects').innerHTML=projects.length?projects.map(x=>'<div class="dashboard-project"><img src="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=500" alt="موقع مشروع إنشائي" loading="lazy"><div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.project_code||'مشروع')+'</small></div></div>').join(''):'<div class="empty">لا توجد مشروعات مسجلة.</div>';
+ $('operationAlerts').innerHTML=pending?'<div class="alert-line"><span class="alert-badge">!</span><span>'+pending+' سجل تشغيل بانتظار المراجعة</span></div>':'<div class="alert-line"><span class="alert-badge ok">✓</span><span>لا توجد سجلات بانتظار المراجعة</span></div>';
 }
 function render(){
  const status=$('statusFilter').value,from=$('fromDate').value,to=$('toDate').value,q=$('search').value.trim().toLowerCase();
