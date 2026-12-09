@@ -94,3 +94,23 @@ button.secondary,.secondary{background:#183b60!important;color:#eff6fc!important
 .app-open{color:#f2c34d!important}
 .tabs button[aria-selected=true],.tab.active{background:#138653!important;color:#fff!important}
 @media(max-width:900px){.erp-nav a[aria-current=page]{box-shadow:inset 0 -3px 0 #f2b521!important}}
+
+/* Match the dashboard reference across every ERP screen: sidebar on the left, image masthead. */
+body:has(.erp-nav) .wrap{margin:0 0 0 244px!important;padding:20px 26px 38px!important}
+.erp-nav{inset:0 auto 0 0!important;left:0!important;right:auto!important;border-left:0!important;border-right:1px solid #294666!important;box-shadow:10px 0 32px #020b18a0!important}
+.erp-nav:before{left:20px!important;right:auto!important;text-align:left}
+.erp-nav a{justify-content:flex-start;position:relative;padding-left:42px!important}
+.erp-nav a:before{position:absolute;left:14px;right:auto;color:#f2b521;font-size:17px;line-height:1}
+.erp-nav a:nth-child(1):before{content:"⌂"}
+.erp-nav a:nth-child(2):before{content:"▦"}
+.erp-nav a:nth-child(3):before{content:"⚙"}
+.erp-nav a:nth-child(4):before{content:"▧"}
+.erp-nav a:nth-child(5):before{content:"♙"}
+.erp-nav a:nth-child(6):before{content:"▤"}
+.erp-nav a:nth-child(7):before{content:"◉"}
+.brand{position:relative;isolation:isolate;min-height:172px;align-items:flex-end!important;overflow:hidden;padding:18px 22px!important;background-image:linear-gradient(90deg,#07182d18 0%,#07182d8c 48%,#07182df0 100%),url("https://images.pexels.com/photos/28753112/pexels-photo-28753112/free-photo-of-heavy-duty-wheel-loader-at-construction-site.jpeg?auto=compress&cs=tinysrgb&w=1600")!important;background-size:cover!important;background-position:center 46%!important}
+.brand:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#06172d10,#07182d9c 60%,#07182df2)}
+.brand h1{font-size:clamp(18px,2vw,25px)!important;text-shadow:0 2px 10px #000b}
+.brand .company-logo{width:58px;height:58px;background:#07182dbd}
+@media(max-width:900px){body:has(.erp-nav) .wrap{margin:0!important;padding:12px!important}.erp-nav{left:auto!important;right:auto!important;border-right:0!important}.brand{min-height:135px!important;background-position:56% center!important}}
+@media(max-width:620px){.brand{min-height:115px!important;padding:12px!important}}
